@@ -696,14 +696,14 @@ const influxWebinarActivity: Activity = {
   when: fmtMonthYear("2026-07-28"),
   category: "Research",
   title: "InfluxData Webinar — Building an Agentic F1 Strategy Engine with InfluxDB 3",
-  subtitle: "Speaker · July 28, 2026 · 8AM PT / 4PM BST",
+  subtitle: "Speaker · July 28, 2026 · Online",
   description:
-    "Presenting PitWall-AI at an InfluxData webinar: how five cooperating AI agents (LangGraph, PyTorch, genetic algorithms, and an LLM race engineer) make per-lap F1 strategy decisions on top of InfluxDB 3 Core and a 32-panel Grafana dashboard.",
+    "Presented PitWall-AI at an InfluxData webinar: how five cooperating AI agents (LangGraph, PyTorch, genetic algorithms, and an LLM race engineer) make per-lap F1 strategy decisions on top of InfluxDB 3 Core and a 32-panel Grafana dashboard.",
   location: "Online",
   images: ["/images/activities/influx-webinar.jpg", "/images/projects/pitwall-ai.svg"],
   links: [
     {
-      label: "Register / Watch",
+      label: "Webinar page",
       href: "https://www.influxdata.com/resources/building-agentic-f1-strategy-engine-with-influxdb3/",
     },
     { label: "PitWall-AI on GitHub", href: "https://github.com/rohan-chandrashekar/Pitwall-AI" },

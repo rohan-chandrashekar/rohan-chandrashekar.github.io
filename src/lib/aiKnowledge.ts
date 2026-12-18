@@ -122,7 +122,7 @@ const topics: Topic[] = [
   },
   {
     keywords: ['contact', 'email', 'reach', 'hire', 'hiring', 'available', 'availability', 'linkedin', 'connect', 'resume', 'cv'],
-    answer: `You can reach Rohan through the "Say Hi!" form on the home page, connect on LinkedIn (${profile.links.linkedin}), or download his resume at ${profile.links.resume}. He is pursuing his MSCS at ASU (Spring 2026 cohort) and is targeting internships and full-time roles.`,
+    answer: `You can reach Rohan through the "Say Hi!" form on the home page, connect on LinkedIn (${profile.links.linkedin}), or download his resume at ${profile.links.resume}. He is pursuing his MSCS at ASU (started Spring 2026) and is targeting internships and full-time roles.`,
   },
   {
     keywords: ['skill', 'stack', 'technology', 'language', 'python', 'c++', 'java', 'quantum', 'ml', 'machine learning'],

@@ -34,7 +34,7 @@ export const profile = {
   hero: {
     greeting: "Hello World! I'm Rohan.",
     paragraphs: [
-      "I am currently a Master of Science in Computer Science (MSCS) student at Arizona State University (ASU), joining the Spring 2026 cohort.",
+      "I am currently a Master of Science in Computer Science (MSCS) student at Arizona State University (ASU), where I started in Spring 2026.",
       "Previously, I served as a Technology Solutions Consultant at Hewlett Packard Enterprise (HPE). During my tenure, I architected AI-driven cybersecurity defenses using NVIDIA Morpheus Pipeline, mitigated Web LLM vulnerabilities, and integrated NIST frameworks into enterprise automation workflows.",
       "My current focus is on the frontier of Agentic AI. I am designing autonomous multi-agent architectures that move beyond simple inference to complex, reasoning-based execution. My work also leverages modern C++ to optimize models for high-performance environments, while I study Quantum Computing and explore post-Quantum Cryptography to future-proof these systems for the next era of security.",
     ],
@@ -48,7 +48,7 @@ export const profile = {
     title: "A glimpse into my journey: Capturing milestones and experiences",
     subtitle: "Highlights:",
     highlights: [
-      "July 2026: 🎙️ Presenting the InfluxData webinar “Building an Agentic F1 Strategy Engine with InfluxDB 3” — showcasing PitWall-AI 🏎️",
+      "July 2026: 🎙️ Presented the InfluxData webinar “Building an Agentic F1 Strategy Engine with InfluxDB 3” — showcasing PitWall-AI 🏎️",
       "April 2026: 🌱 Built ECOpath, a carbon-aware agentic route planner, at a hackathon 🏁",
       "January 2026: 🎓 Started my Master of Science in Computer Science (MSCS) at Arizona State University (ASU) — Tempe, Arizona, USA 🇺🇸",
       "April 2025: 🎓 Completed the MIT xPRO Quantum Computing Fundamentals Program ⚛️ — strengthening my foundation in quantum algorithms and applications 🚀",
