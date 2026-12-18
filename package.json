@@ -11,10 +11,9 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@astrojs/react": "4.4.2",
-    "@astrojs/sitemap": "^3.7.3",
-    "@astrojs/tailwind": "6.0.2",
-    "astro": "5.16.12",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2",
     "framer-motion": "^11.0.0",
     "react": "18.2.0",
     "react-dom": "18.2.0"
@@ -29,5 +28,14 @@
     "prettier-plugin-astro": "^0.14.0",
     "tailwindcss": "3.4.19"
   },
-  "packageManager": "npm@10.5.0"
+  "packageManager": "npm@10.5.0",
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    },
+    "css-what": "^8.1.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
 }
