@@ -1,85 +1,153 @@
 ---
-import MotionReveal from './MotionReveal';
 import { profile } from '../lib/constants/profile';
+import { inlineSvg } from '../lib/inlineSvg';
 
-import fs from 'node:fs';
-import path from 'node:path';
-
+// Scroll story: on large screens the project text scrolls on the left while a
+// pinned "window" on the right cross-fades to the active project's live
+// diagram. On small screens each project simply shows its own diagram.
 const featured = profile.featuredSlugs
   .map((slug) => profile.caseStudies.find((c) => c.slug === slug))
-  .filter(Boolean);
+  .filter(Boolean) as (typeof profile.caseStudies)[number][];
 
-// Inline local SVG diagrams so CSS can animate them (data flowing along the
-// arrows). IDs are prefixed per project so several diagrams can share a page.
-const inlineSvg = (src: string, slug: string): string | null => {
-  if (!src.startsWith('/') || !src.endsWith('.svg')) return null;
-  try {
-    const raw = fs.readFileSync(path.join(process.cwd(), 'public', src), 'utf8');
-    return raw
-      .replace(/id="([^"]+)"/g, `id="${slug}-$1"`)
-      .replace(/url\(#([^)]+)\)/g, `url(#${slug}-$1)`)
-      .replace('<svg ', `<svg class="arch-svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${slug} architecture diagram" `);
-  } catch {
-    return null;
-  }
-};
+const total = String(featured.length).padStart(2, '0');
 ---
 
-<section class="mt-10">
-  <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+<section class="mt-24 sm:mt-28" id="featured">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <div>
-      <h2 class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-slate-50">
-        Featured work
-      </h2>
-      <p class="mt-2 max-w-2xl text-slate-700 dark:text-slate-300">
+      <div class="section-kicker">01 / featured work</div>
+      <h2 class="section-title">Things I've built</h2>
+      <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
         The four projects that best show what I build — each with a full case study.
       </p>
     </div>
     <a
-      class="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-500 dark:text-slate-100 dark:decoration-slate-700 dark:hover:decoration-slate-500"
+      class="inline-flex items-center gap-2 font-mono text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-500 dark:text-slate-100 dark:decoration-slate-700 dark:hover:decoration-slate-500"
       href="/projects/"
     >
-      All projects
-      <span aria-hidden="true">→</span>
+      ls ~/projects <span aria-hidden="true">→</span>
     </a>
   </div>
 
-  <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-    {featured.map((c, i) => (
-      <MotionReveal client:load delay={i * 0.05}>
-        <a
-          href={`/projects/${c.slug}/`}
-          class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white/60 shadow-[0_18px_45px_rgba(16,24,40,0.06)] backdrop-blur transition hover:shadow-soft dark:border-slate-800/60 dark:bg-slate-950/35"
-          data-spotlight
-        >
-          <div class="relative aspect-[2/1] overflow-hidden border-b border-slate-200/60 dark:border-slate-800/70">
-            {inlineSvg(c.cover.src, c.slug) ? (
-              <div class="h-full w-full transition duration-500 group-hover:scale-[1.03]" set:html={inlineSvg(c.cover.src, c.slug)} />
-            ) : (
-              <img
-                src={c.cover.src}
-                alt={c.cover.alt}
-                loading="lazy"
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-              />
-            )}
-          </div>
-          <div class="flex flex-1 flex-col p-5">
-            <h3 class="text-lg font-semibold tracking-tight text-slate-950 dark:text-slate-50">{c.title}</h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-2">{c.highlight}</p>
-            <div class="mt-3 flex flex-wrap gap-1.5">
-              {c.tags.slice(0, 3).map((t) => (
-                <span class="rounded-full border border-slate-200/70 bg-white/70 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:border-slate-800/60 dark:bg-slate-950/40 dark:text-slate-200">
+  <div class="relative mt-10 lg:grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12" data-showcase>
+    <!-- left: the story -->
+    <ol class="relative">
+      {featured.map((c, i) => (
+        <li class="showcase-step py-8 lg:flex lg:min-h-[78vh] lg:items-center lg:py-0" data-step={i}>
+          <div class="w-full">
+            <!-- diagram inline on small screens -->
+            <a
+              href={`/projects/${c.slug}/`}
+              class="group mb-6 block overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-950 dark:border-slate-800/70 lg:hidden"
+              aria-label={`${c.title} case study`}
+            >
+              <div class="aspect-[16/11]" set:html={inlineSvg(c.cover.src, `m-${c.slug}`, `${c.title} architecture diagram`)} />
+            </a>
+
+            <div class="font-mono text-xs text-slate-500 dark:text-slate-400">
+              <span class="text-violet-600 dark:text-violet-400">{String(i + 1).padStart(2, '0')}</span> / {total}
+              <span class="mx-2 text-slate-300 dark:text-slate-700">·</span>{c.when}
+            </div>
+            <h3 class="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
+              {c.title}
+            </h3>
+            <p class="mt-3 text-pretty text-base font-medium leading-relaxed text-slate-800 dark:text-slate-200">
+              {c.highlight}
+            </p>
+            <p class="mt-3 text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              {c.subtitle}
+            </p>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              {c.tags.slice(0, 4).map((t) => (
+                <span class="rounded-md border border-slate-200/80 bg-white/60 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:border-slate-800/80 dark:bg-slate-950/50 dark:text-slate-300">
                   {t}
                 </span>
               ))}
             </div>
-            <div class="mt-auto pt-4 text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Read the case study <span aria-hidden="true" class="transition group-hover:translate-x-0.5 inline-block">→</span>
-            </div>
+            <a
+              href={`/projects/${c.slug}/`}
+              class="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 dark:bg-white dark:text-slate-900"
+            >
+              Read the case study <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <!-- right: pinned window with the active diagram (large screens) -->
+    <div class="hidden lg:block">
+      <div class="sticky top-[max(6rem,calc(50vh-15.5rem))]">
+        <a
+          href={`/projects/${featured[0].slug}/`}
+          class="showcase-window group block overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-950 shadow-[0_40px_120px_-40px_rgba(76,29,149,0.6)] dark:border-slate-800"
+          data-showcase-link
+        >
+          <div class="flex items-center gap-2 border-b border-white/10 bg-slate-900/90 px-4 py-2.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+            <span class="ml-3 truncate font-mono text-[12px] text-slate-400" data-showcase-path>
+              ~/projects/{featured[0].slug}/architecture.svg
+            </span>
+            <span class="ml-auto font-mono text-[11px] text-slate-500 group-hover:text-slate-300">open ↗</span>
+          </div>
+          <div class="relative aspect-[16/11]">
+            {featured.map((c, i) => (
+              <div
+                class="showcase-panel absolute inset-0"
+                data-panel={i}
+                data-active={i === 0 ? 'true' : 'false'}
+                data-slug={c.slug}
+                transition:name={`diagram-${c.slug}`}
+                set:html={inlineSvg(c.cover.src, `d-${c.slug}`, `${c.title} architecture diagram`)}
+              />
+            ))}
           </div>
         </a>
-      </MotionReveal>
-    ))}
+        <!-- progress -->
+        <div class="mt-4 flex gap-2" aria-hidden="true">
+          {featured.map((_, i) => (
+            <span class="showcase-dot h-1 flex-1 rounded-full bg-slate-200 dark:bg-slate-800" data-dot={i} data-active={i === 0 ? 'true' : 'false'}></span>
+          ))}
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  // Activate the diagram for whichever step is nearest the middle of the screen.
+  function initShowcase() {
+    const root = document.querySelector<HTMLElement>('[data-showcase]');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('.showcase-step'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('.showcase-panel'));
+    const dots = Array.from(root.querySelectorAll<HTMLElement>('.showcase-dot'));
+    const link = root.querySelector<HTMLAnchorElement>('[data-showcase-link]');
+    const pathEl = root.querySelector<HTMLElement>('[data-showcase-path]');
+
+    const setActive = (i: number) => {
+      panels.forEach((p, k) => (p.dataset.active = String(k === i)));
+      dots.forEach((d, k) => (d.dataset.active = String(k <= i)));
+      steps.forEach((s, k) => (s.dataset.active = String(k === i)));
+      const slug = panels[i]?.dataset.slug;
+      if (slug && link) link.href = `/projects/${slug}/`;
+      if (slug && pathEl) pathEl.textContent = `~/projects/${slug}/architecture.svg`;
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.step));
+        });
+      },
+      { rootMargin: '-45% 0px -45% 0px' }
+    );
+    steps.forEach((s) => io.observe(s));
+    setActive(0);
+  }
+  initShowcase();
+  document.addEventListener('astro:page-load', initShowcase);
+</script>

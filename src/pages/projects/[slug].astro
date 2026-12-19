@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import MotionReveal from '../../components/MotionReveal';
 import { profile } from '../../lib/constants/profile';
 import { logoForTech } from '../../lib/techLogos';
+import { inlineSvg } from '../../lib/inlineSvg';
 
 export async function getStaticPaths() {
   return profile.caseStudies.map((study) => ({
@@ -13,6 +14,7 @@ export async function getStaticPaths() {
 
 const { study } = Astro.props;
 const title = `${profile.name} — ${study.title}`;
+const diagram = inlineSvg(study.cover?.src, `cs-${study.slug}`, `${study.title} architecture diagram`);
 ---
 
 <BaseLayout title={title} description={study.subtitle}>
@@ -40,6 +42,18 @@ const title = `${profile.name} — ${study.title}`;
       ))}
     </div>
   </div>
+
+  {diagram && (
+    <div class="mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-950 shadow-[0_40px_120px_-50px_rgba(76,29,149,0.55)] dark:border-slate-800">
+      <div class="flex items-center gap-2 border-b border-white/10 bg-slate-900/90 px-4 py-2.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+        <span class="ml-3 truncate font-mono text-[12px] text-slate-400">~/projects/{study.slug}/architecture.svg</span>
+      </div>
+      <div class="group mx-auto [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-h-[480px] [&_svg]:w-full" transition:name={`diagram-${study.slug}`} set:html={diagram} />
+    </div>
+  )}
 
   <div class="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
     <div class="lg:col-span-2 flex flex-col gap-5">

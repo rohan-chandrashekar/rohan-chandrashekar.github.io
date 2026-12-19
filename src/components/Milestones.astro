@@ -1,0 +1,117 @@
+---
+// Milestones rendered as a `git log --graph`. Same text as before; the date
+// prefix becomes the commit date, and decorative emoji are dropped so the
+// terminal look stays clean.
+type Props = { title: string; subtitle?: string; highlights: string[] };
+const { title, subtitle, highlights } = Astro.props;
+
+const MONTHS: Record<string, string> = {
+  January: 'Jan', February: 'Feb', March: 'Mar', April: 'Apr', May: 'May', June: 'Jun',
+  July: 'Jul', August: 'Aug', September: 'Sep', October: 'Oct', November: 'Nov', December: 'Dec',
+};
+
+// Short, stable pseudo-hash so each "commit" gets its own id.
+const hash = (s: string) => {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return h.toString(16).padStart(8, '0').slice(0, 7);
+};
+
+const clean = (s: string) =>
+  s
+    .replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F|\u200D/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([,.)])/g, '$1')
+    .trim();
+
+const tagFor = (msg: string) => {
+  if (/HPE|Hewlett/.test(msg)) return { t: 'hpe', c: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30' };
+  if (/ASU|Arizona/.test(msg)) return { t: 'asu', c: 'text-amber-600 dark:text-amber-400 border-amber-500/30' };
+  if (/paper|Paper|talk|webinar|IEEE|CoCoNet/.test(msg)) return { t: 'talk', c: 'text-violet-600 dark:text-violet-400 border-violet-500/30' };
+  if (/Award|award|Won/.test(msg)) return { t: 'award', c: 'text-sky-600 dark:text-sky-400 border-sky-500/30' };
+  return null;
+};
+
+const commits = highlights.map((h) => {
+  const m = h.match(/^([A-Z][a-z]+)\s+(\d{4}):\s*(.*)$/s);
+  const date = m ? `${MONTHS[m[1]] ?? m[1]} ${m[2]}` : '';
+  const msg = clean(m ? m[3] : h);
+  return { id: hash(h), date, msg, tag: tagFor(msg) };
+});
+---
+
+<section class="mt-28" id="milestones">
+  <div class="section-kicker">03 / milestones</div>
+  <h2 class="section-title">{title}</h2>
+  {subtitle && <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">{subtitle}</p>}
+
+  <div class="mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/70">
+    <div class="flex items-center gap-2 border-b border-slate-200/80 px-4 py-2.5 dark:border-slate-800/80">
+      <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
+      <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
+      <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+      <span class="ml-3 font-mono text-[12px] text-slate-500 dark:text-slate-400">
+        <span class="text-emerald-600 dark:text-emerald-400">rohan@asu</span>:~/life$ git log --graph --oneline
+      </span>
+    </div>
+
+    <ol class="relative px-4 py-5 font-mono text-[13px] sm:px-6" data-gitlog>
+      <!-- the branch line -->
+      <span aria-hidden="true" class="absolute bottom-8 left-[27px] top-8 w-px bg-gradient-to-b from-violet-500/70 via-sky-500/50 to-emerald-500/30 sm:left-[35px]"></span>
+      {commits.map((c, i) => (
+        <li class="gitlog-row relative flex gap-4 py-2.5">
+          <span aria-hidden="true" class={`relative z-10 mt-[5px] h-[11px] w-[11px] shrink-0 rounded-full border-2 ${i === 0 ? 'border-violet-500 bg-violet-500 shadow-[0_0_0_4px_rgba(139,92,246,0.18)]' : 'border-sky-500 bg-white dark:bg-slate-950'}`}></span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span class="text-amber-600 dark:text-amber-400">{c.id}</span>
+              {i === 0 && (
+                <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">(HEAD -&gt; main)</span>
+              )}
+              {c.tag && (
+                <span class={`rounded border px-1.5 text-[10px] leading-4 ${c.tag.c}`}>{c.tag.t}</span>
+              )}
+              <span class="text-[11px] text-slate-500 dark:text-slate-500">{c.date}</span>
+            </div>
+            <p class="gitlog-msg mt-1 font-sans text-sm leading-relaxed text-slate-700 transition-colors dark:text-slate-300">{c.msg}</p>
+          </div>
+        </li>
+      ))}
+      <li class="relative flex gap-4 pt-2.5 text-slate-400 dark:text-slate-600">
+        <span aria-hidden="true" class="relative z-10 mt-[5px] h-[11px] w-[11px] shrink-0 rounded-full border-2 border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950"></span>
+        <a href="/activities/" class="text-[12px] underline decoration-dotted underline-offset-4 hover:text-slate-700 dark:hover:text-slate-300">… older commits → /activities</a>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Rows slide in as they scroll into view. Visible by default (no-JS safe).
+  function initGitlog() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll<HTMLElement>('[data-gitlog]').forEach((root) => {
+      if (root.dataset.bound === '1') return;
+      root.dataset.bound = '1';
+      const rows = Array.from(root.querySelectorAll<HTMLElement>('.gitlog-row'));
+      const vh = window.innerHeight;
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            const el = e.target as HTMLElement;
+            el.classList.remove('reveal-pending');
+            io.unobserve(el);
+          });
+        },
+        { rootMargin: '0px 0px -8% 0px' }
+      );
+      rows.forEach((r, i) => {
+        if (r.getBoundingClientRect().top < vh) return; // already on screen
+        r.classList.add('reveal-pending');
+        r.style.transitionDelay = `${(i % 3) * 60}ms`;
+        io.observe(r);
+      });
+    });
+  }
+  initGitlog();
+  document.addEventListener('astro:page-load', initGitlog);
+</script>

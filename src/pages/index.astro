@@ -2,8 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroV3 from '../components/hero/HeroV3';
 import FeaturedProjects from '../components/FeaturedProjects.astro';
-import HomeHighlights from '../components/HomeHighlights';
-import ProofSection from '../components/ProofSection';
+import TrackRecord from '../components/TrackRecord.astro';
+import Milestones from '../components/Milestones.astro';
 import ContactSection from '../components/ContactSection';
 import { profile } from '../lib/constants/profile';
 import { starterQuestions } from '../lib/ai/config';
@@ -66,10 +66,9 @@ const edges: [number, number][] = [
 
   <FeaturedProjects />
 
-  <ProofSection client:load proof={profile.proof} />
+  <TrackRecord />
 
-  <HomeHighlights
-    client:load
+  <Milestones
     title="Recent milestones"
     subtitle="The latest from my journey — the full story is on the Activities page."
     highlights={recentHighlights}

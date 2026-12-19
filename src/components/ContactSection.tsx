@@ -24,20 +24,16 @@ export default function ContactSection({ email }: Props) {
   };
 
   return (
-    <section className="mt-10">
-      <div className="mx-auto max-w-6xl px-4">
+    <section className="mt-28" id="contact">
+      <div>
         <MotionReveal>
-          <div className="card rounded-3xl p-6 dark:bg-slate-950/40 dark:border-slate-800/60">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Say Hi!</h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                  My inbox is always open — for ideas, opportunities, and nerdy conversations.
-                </p>
-              </div>
-              <div className="hidden sm:block">
-                <div className="accent-bar" />
-              </div>
+          <div className="card rounded-3xl p-6 sm:p-9 dark:bg-slate-950/40 dark:border-slate-800/60">
+            <div>
+              <div className="section-kicker">04 / contact</div>
+              <h2 className="section-title">Say Hi!</h2>
+              <p className="mt-3 text-slate-600 dark:text-slate-400">
+                My inbox is always open — for ideas, opportunities, and nerdy conversations.
+              </p>
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
