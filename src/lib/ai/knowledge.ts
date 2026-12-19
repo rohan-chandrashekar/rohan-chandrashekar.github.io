@@ -56,6 +56,7 @@ const slugify = (s: string) =>
     .slice(0, 48);
 
 const asu = profile.education[0];
+const featured = new Set<string>(profile.featuredSlugs as readonly string[]);
 
 const core = clean(`
 ${profile.name} (${profile.pronoun}). ${profile.heroV2.oneLiner}.
@@ -63,6 +64,7 @@ Currently: MS in Computer Science student at Arizona State University (started S
 Location: ${profile.location}.
 Experience: ${profile.experience.map((e) => `${e.title} at ${e.org} (${e.start} – ${e.end})`).join('; ')}.
 Education: ${profile.education.map((e) => `${e.degree} — ${e.school} (${e.when})`).join('; ')}.
+Featured (top) projects: ${profile.caseStudies.filter((c) => featured.has(c.slug)).map((c) => c.title).join(', ')}.
 Projects (page /projects/<slug>/): ${profile.caseStudies.map((c) => `${c.title} [${c.slug}]`).join(', ')}.
 Publications & talks (page /research/): ${profile.research.map((r) => r.title).join('; ')}.
 Links: resume ${profile.links.resume}, GitHub ${profile.links.github}, LinkedIn ${profile.links.linkedin}. Contact: the "Say Hi!" form on the home page.
@@ -112,13 +114,14 @@ profile.research.forEach((r) =>
 
 profile.caseStudies.forEach((c) => {
   const s = c.sections;
+  const flag = featured.has(c.slug) ? 'Featured flagship project (one of his top projects). ' : '';
   chunks.push({
     id: `proj-${c.slug}`,
     kind: 'project',
     title: c.title,
     url: `/projects/${c.slug}/`,
     text: clean(
-      `${c.title} (${c.when}): ${c.subtitle} ${c.highlight} Overview: ${s.overview} Problem: ${s.problem} Approach: ${s.approach} Impact: ${s.impact} Stack: ${s.stack.join(', ')}. Tags: ${c.tags.join(', ')}.`
+      `${flag}${c.title} (${c.when}): ${c.subtitle} ${c.highlight} Overview: ${s.overview} Problem: ${s.problem} Approach: ${s.approach} Impact: ${s.impact} Stack: ${s.stack.join(', ')}. Tags: ${c.tags.join(', ')}.`
     ),
   });
 });

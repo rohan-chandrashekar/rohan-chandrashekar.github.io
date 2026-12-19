@@ -108,6 +108,13 @@ const ALIASES: Record<string, string[]> = {
   built: ['kindproject'],
   build: ['kindproject'],
   portfolio: ['kindproject'],
+  top: ['kindproject', 'featured', 'flagship'],
+  best: ['kindproject', 'featured', 'flagship'],
+  strongest: ['kindproject', 'featured', 'flagship'],
+  favorite: ['kindproject', 'featured', 'flagship'],
+  flagship: ['kindproject', 'featured'],
+  impressive: ['kindproject', 'featured', 'flagship'],
+  notable: ['kindproject', 'featured', 'flagship'],
   // awards
   award: ['kindawards'],
   awards: ['kindawards'],
