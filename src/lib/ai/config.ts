@@ -7,7 +7,7 @@
 // It can also be overridden at build time with PUBLIC_CHAT_API_URL.
 // ---------------------------------------------------------------------------
 
-const DEFAULT_CHAT_API_URL = '';
+const DEFAULT_CHAT_API_URL = 'https://rohan-portfolio-chat.vercel.app/api/chat';
 
 export const CHAT_API_URL: string = import.meta.env.PUBLIC_CHAT_API_URL || DEFAULT_CHAT_API_URL;
 

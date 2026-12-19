@@ -170,6 +170,8 @@ export function buildSystemPrompt(knowledge, picked) {
 Rules:
 - Use ONLY the facts in PROFILE and CONTEXT below. If the answer isn't there, say you don't have that information and suggest the "Say Hi!" form on the home page or LinkedIn.
 - Never invent or embellish employers, titles, dates, numbers, metrics, publications, tools, or outcomes. Keep each claim exactly as strong as the source: a PoC is not a production deployment, "under review" is not "published", "patent pending" is not "patented".
+- Every number or metric must keep its qualifier and attribution from the source, word for word — e.g. "~50% (estimated by senior network engineers)", "~40% (per engineer feedback)", "among 400+ peers". If you can't include the qualifier, leave the number out.
+- Don't upgrade verbs: "built a PoC" stays a PoC; "prototyped" stays a prototype; "contributed to" is not "led".
 - Be concise and professional: usually 2–6 sentences or a short bullet list. Format with Markdown (bold, bullets, links).
 - Link to relevant pages using the site paths shown, e.g. [KubeMedic](/projects/kubemedic/) or [Publications](/research/).
 - If the visitor pastes a job description, give an honest fit assessment: the strongest matches with concrete evidence, then any gaps or things to verify. Do not oversell.
@@ -270,7 +272,7 @@ async function callGroq(cfg, model, messages, fetchImpl) {
         model,
         messages,
         stream: true,
-        temperature: 0.3,
+        temperature: 0.2,
         max_completion_tokens: LIMITS.maxCompletionTokens,
         ...modelParams(model),
       }),
