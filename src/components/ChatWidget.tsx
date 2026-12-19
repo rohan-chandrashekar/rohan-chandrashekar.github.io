@@ -91,7 +91,8 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
     if (idx > last) out.push(text.slice(last, idx));
     const tok = m[0];
     if (tok.startsWith('**')) {
-      out.push(<strong key={`${keyPrefix}-b${i}`}>{tok.slice(2, -2)}</strong>);
+      // Render links / code inside bold text too (e.g. **[KubeMedic](/projects/kubemedic/)**).
+      out.push(<strong key={`${keyPrefix}-b${i}`}>{renderInline(tok.slice(2, -2), `${keyPrefix}-b${i}`)}</strong>);
     } else if (tok.startsWith('`')) {
       out.push(
         <code key={`${keyPrefix}-c${i}`} className="rounded bg-slate-200/70 px-1 py-0.5 text-[0.85em] dark:bg-slate-800">
@@ -126,6 +127,23 @@ function FormattedText({ text }: { text: string }) {
   return (
     <div className="space-y-1">
       {lines.map((line, i) => {
+        // Markdown tables don't fit the narrow chat window: drop header
+        // separators and show each row as a bullet ("cell — cell — cell").
+        if (/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(line) && line.includes('-')) return null;
+        if (/^\s*\|.*\|\s*$/.test(line)) {
+          const cells = line
+            .trim()
+            .replace(/^\||\|$/g, '')
+            .split('|')
+            .map((c) => c.trim())
+            .filter(Boolean);
+          return (
+            <div key={i} className="flex gap-1.5 pl-1">
+              <span aria-hidden>•</span>
+              <span>{renderInline(cells.join(' — '), `l${i}`)}</span>
+            </div>
+          );
+        }
         const bullet = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
         const heading = line.match(/^\s*#{1,4}\s+(.*)$/);
         if (bullet) {
