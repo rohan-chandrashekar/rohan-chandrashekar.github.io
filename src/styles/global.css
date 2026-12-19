@@ -898,3 +898,8 @@ body {
   100% { transform: scale(1.9); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .act-dot::after { animation: none; } }
+
+/* In-page links (#experience, #contact…) land below the fixed menu:
+   it wraps to two rows (~112px) under 768px and is one row (~74px) above. */
+html { scroll-padding-top: 8rem; }
+@media (min-width: 768px) { html { scroll-padding-top: 6rem; } }
