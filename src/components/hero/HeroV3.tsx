@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import ParticleSystem, { type SystemNode } from './ParticleSystem';
 
 type Metric = { value: number; decimals?: number; prefix?: string; suffix?: string; label: string; sub: string };
@@ -23,6 +22,18 @@ type Props = {
 // ---------------------------------------------------------------------------
 // small hooks
 // ---------------------------------------------------------------------------
+
+function useReducedMotionPref() {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduce(mq.matches);
+    const on = () => setReduce(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+  return reduce;
+}
 
 /** Types a string once, character by character. */
 function useTypeOnce(text: string, speed = 45, delay = 300, enabled = true) {
@@ -81,7 +92,9 @@ function useTypeCycle(words: string[], enabled = true, startDelay = 1200) {
 }
 
 function CountUp({ m, run, enabled }: { m: Metric; run: boolean; enabled: boolean }) {
-  const [v, setV] = useState(enabled ? 0 : m.value);
+  // Server HTML shows the real value (works without JS); the count-up starts
+  // once the strip is visible, while its own fade-in is still running.
+  const [v, setV] = useState(m.value);
   useEffect(() => {
     if (!enabled) return setV(m.value);
     if (!run) return;
@@ -111,7 +124,7 @@ function CountUp({ m, run, enabled }: { m: Metric; run: boolean; enabled: boolea
 export default function HeroV3(props: Props) {
   const { firstName, lastName, oneLiner, intro, roles, imageSrc, imageAlt, questions, metrics, ctas, nodes, edges } =
     props;
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotionPref();
   const animate = !reduce;
 
   const prompt = useTypeOnce('whoami', 90, 350, animate);
@@ -176,11 +189,8 @@ export default function HeroV3(props: Props) {
         {/* Text layer: pointer-events off so the canvas still gets the mouse */}
         <div className="pointer-events-none relative z-10 flex flex-col justify-center pb-6 lg:min-h-[calc(100svh-7rem)] lg:max-w-[62%] lg:pb-44">
           {/* terminal prompt */}
-          <motion.div
-            initial={animate ? { opacity: 0, y: 8 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="pointer-events-auto flex items-center gap-3"
+          <div
+            className="hero-in pointer-events-auto flex items-center gap-3" style={{ animationDelay: '0s' }}
           >
             <img
               src={imageSrc}
@@ -198,7 +208,7 @@ export default function HeroV3(props: Props) {
                 ▍
               </span>
             </div>
-          </motion.div>
+          </div>
 
           {/* name */}
           <h1
@@ -208,26 +218,21 @@ export default function HeroV3(props: Props) {
             {letters.map(({ word, cls }, wi) => (
               <span key={word} className="block overflow-hidden pb-[0.08em]" aria-hidden>
                 {word.split('').map((ch, i) => (
-                  <motion.span
+                  <span
                     key={i}
-                    className={`inline-block ${cls}`}
-                    initial={animate ? { y: '110%', rotate: 6, opacity: 0 } : false}
-                    animate={{ y: '0%', rotate: 0, opacity: 1 }}
-                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.5 + wi * 0.18 + i * 0.035 }}
+                    className={`hero-letter inline-block ${cls}`}
+                    style={{ animationDelay: `${(0.35 + wi * 0.18 + i * 0.035).toFixed(3)}s` }}
                   >
                     {ch}
-                  </motion.span>
+                  </span>
                 ))}
               </span>
             ))}
           </h1>
 
           {/* role typewriter */}
-          <motion.div
-            initial={animate ? { opacity: 0 } : false}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.2, duration: 0.6 }}
-            className="mt-5 flex items-center gap-2 font-mono text-base sm:text-lg"
+          <div
+            className="hero-in mt-5 flex items-center gap-2 font-mono text-base sm:text-lg" style={{ animationDelay: '1.2s' }}
           >
             <span className="text-violet-500 dark:text-violet-400">&gt;</span>
             <span className="text-slate-500 dark:text-slate-400">building</span>
@@ -236,35 +241,26 @@ export default function HeroV3(props: Props) {
               ▍
             </span>
             <span className="sr-only">{roles.join(', ')}</span>
-          </motion.div>
+          </div>
 
-          <motion.p
-            initial={animate ? { opacity: 0, y: 10 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.35, duration: 0.6 }}
-            className="mt-4 max-w-2xl text-pretty text-sm font-medium text-slate-700 sm:text-base dark:text-slate-300"
+          <p
+            className="hero-in mt-4 max-w-2xl text-pretty text-sm font-medium text-slate-700 sm:text-base dark:text-slate-300" style={{ animationDelay: '1.35s' }}
           >
             {oneLiner}
-          </motion.p>
-          <motion.p
-            initial={animate ? { opacity: 0, y: 10 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.45, duration: 0.6 }}
-            className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-400"
+          </p>
+          <p
+            className="hero-in mt-2 max-w-xl text-pretty text-[13px] leading-relaxed text-slate-500 dark:text-slate-400/80" style={{ animationDelay: '1.45s' }}
           >
             {intro}
-          </motion.p>
+          </p>
 
           {/* inline AI */}
-          <motion.form
-            initial={animate ? { opacity: 0, y: 12 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.6, duration: 0.6 }}
+          <form
             onSubmit={(e) => {
               e.preventDefault();
               ask(q);
             }}
-            className="pointer-events-auto mt-7 w-full max-w-xl"
+            className="hero-in pointer-events-auto mt-7 w-full max-w-xl" style={{ animationDelay: '1.6s' }}
           >
             <label htmlFor="hero-ask" className="sr-only">
               Ask my AI anything about me
@@ -293,14 +289,11 @@ export default function HeroV3(props: Props) {
             <p className="mt-2 pl-1 font-mono text-[11px] text-slate-500 dark:text-slate-500">
               Answers come from an AI that has read this whole site.
             </p>
-          </motion.form>
+          </form>
 
           {/* CTAs */}
-          <motion.div
-            initial={animate ? { opacity: 0, y: 12 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.75, duration: 0.6 }}
-            className="pointer-events-auto mt-6 flex flex-wrap items-center gap-3"
+          <div
+            className="hero-in pointer-events-auto mt-6 flex flex-wrap items-center gap-3" style={{ animationDelay: '1.75s' }}
           >
             {ctas.map((c) => (
               <a
@@ -318,24 +311,18 @@ export default function HeroV3(props: Props) {
                 {c.external ? <span aria-hidden>↗</span> : null}
               </a>
             ))}
-          </motion.div>
+          </div>
         </div>
 
         {/* telemetry strip */}
-        <motion.div
+        <div
           ref={metricsRef}
-          initial={animate ? { opacity: 0, y: 16 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.9, duration: 0.7 }}
-          className="relative z-10 mt-4 lg:absolute lg:inset-x-0 lg:bottom-4 lg:mt-0"
+          className="hero-in relative z-10 mt-4 lg:absolute lg:inset-x-0 lg:bottom-4 lg:mt-0" style={{ animationDelay: '1.9s' }}
         >
           <div className="rounded-2xl border border-slate-200/80 bg-white/70 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/60">
             <div className="flex items-center gap-2 border-b border-slate-200/70 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              live · telemetry
+              <span className="text-emerald-600 dark:text-emerald-400">$</span>
+              <span className="normal-case">stats --highlights</span>
             </div>
             <div className="grid grid-cols-2 divide-slate-200/70 sm:grid-cols-3 lg:grid-cols-5 lg:divide-x dark:divide-slate-800/70">
               {metrics.map((m) => (
@@ -349,7 +336,7 @@ export default function HeroV3(props: Props) {
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

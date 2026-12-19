@@ -260,7 +260,7 @@ export default function ParticleSystem({ nodes, edges, className }: Props) {
         const STEPS = 22;
         for (let s = 0; s <= STEPS; s++) {
           const v = slerp(A, B, s / STEPS);
-          const lift = 1.06 + Math.sin((s / STEPS) * Math.PI) * 0.12; // arc above the surface
+          const lift = 1.04 + Math.sin((s / STEPS) * Math.PI) * 0.05; // arc just above the surface
           const p = proj(v[0], v[1], v[2], lift);
           frontness += p.z < 0 ? 1 : 0;
           if (s === 0) ctx.moveTo(p.sx, p.sy);
@@ -274,7 +274,7 @@ export default function ParticleSystem({ nodes, edges, className }: Props) {
         // packet
         const u = (t * 0.22 + edgeOffset[ei]) % 1;
         const v = slerp(A, B, u);
-        const lift = 1.06 + Math.sin(u * Math.PI) * 0.12;
+        const lift = 1.04 + Math.sin(u * Math.PI) * 0.05;
         const p = proj(v[0], v[1], v[2], lift);
         const pa = (p.z < 0 ? 0.95 : 0.35) * sysAlpha;
         ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(pa * 0.25).toFixed(3)})`;
@@ -292,7 +292,7 @@ export default function ParticleSystem({ nodes, edges, className }: Props) {
       const showLabels = W >= 640;
       nodes.forEach((n, k) => {
         const d = nodeDirs[k];
-        const p = proj(d[0], d[1], d[2], 1.06);
+        const p = proj(d[0], d[1], d[2], 1.04);
         const front = p.z < 0.15;
         nodeScreen[k] = { x: p.sx, y: p.sy, front };
         const col = nodeRgb[k];
@@ -327,7 +327,8 @@ export default function ParticleSystem({ nodes, edges, className }: Props) {
           if (isHover) {
             ctx.fillStyle = dark ? 'rgba(2,6,23,0.85)' : 'rgba(255,255,255,0.9)';
             ctx.beginPath();
-            ctx.roundRect(tx - 6, ty - 14, w + 12, 20, 6);
+            if (typeof ctx.roundRect === 'function') ctx.roundRect(tx - 6, ty - 14, w + 12, 20, 6);
+            else ctx.rect(tx - 6, ty - 14, w + 12, 20); // Safari < 16
             ctx.fill();
           }
           ctx.fillStyle = dark
