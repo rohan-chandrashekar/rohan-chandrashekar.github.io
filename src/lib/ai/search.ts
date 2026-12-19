@@ -20,7 +20,9 @@ let knowledgePromise: Promise<Knowledge> | null = null;
 
 export function loadKnowledge(): Promise<Knowledge> {
   if (!knowledgePromise) {
-    knowledgePromise = fetch(`${import.meta.env.BASE_URL}ai/knowledge.json`)
+    // 'no-cache' = revalidate with the server (cheap 304 via ETag) so visitors
+    // never search a stale copy after a deploy (GitHub Pages sets max-age=600).
+    knowledgePromise = fetch(`${import.meta.env.BASE_URL}ai/knowledge.json`, { cache: 'no-cache' })
       .then((r) => {
         if (!r.ok) throw new Error(`knowledge ${r.status}`);
         return r.json() as Promise<Knowledge>;
