@@ -357,7 +357,9 @@ export function composeSearchAnswer(ranked: Ranked[]): string {
   const lines = top.map(({ chunk }) => {
     const label = KIND_LABEL[chunk.kind];
     // Passages often open with their own title; don't print it twice.
-    const body = chunk.text.startsWith(chunk.title) ? chunk.text.slice(chunk.title.length).replace(/^[\s:—-]+/, '').replace(/^\(([^)]{1,60})\):?\s*/, '$1. ') : chunk.text;
+    // Internal ranking tag from knowledge.ts; not meant for visitors.
+    const text = chunk.text.replace(/^Featured flagship project \(one of his top projects\)\.\s*/, '');
+    const body = text.startsWith(chunk.title) ? text.slice(chunk.title.length).replace(/^[\s:—-]+/, '').replace(/^\(([^)]{1,60})\):?\s*/, '$1. ') : text;
     return `- **${label ? `${label}: ` : ''}${chunk.title}** — ${excerpt(body)} [More](${chunk.url})`;
   });
   return `Here's what I found on the site:\n${lines.join('\n')}`;

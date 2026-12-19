@@ -208,9 +208,24 @@ export default function ChatWidget() {
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
+  // Other parts of the page (e.g. the hero's inline "ask-ai" box) can open the
+  // chat, optionally with a question to send right away.
+  const [pendingQ, setPendingQ] = useState<string | null>(null);
   useEffect(() => {
-    const onOpen = () => setOpen(true);
+    const onOpen = (e: Event) => {
+      const q = (e as CustomEvent<{ question?: string }>).detail?.question?.trim();
+      (window as any).__askAiPending = null;
+      setOpen(true);
+      if (q) setPendingQ(q);
+    };
     window.addEventListener('open-ask-ai', onOpen);
+    // A question asked before this widget hydrated (it loads on idle).
+    const early = (window as any).__askAiPending;
+    if (typeof early === 'string') {
+      (window as any).__askAiPending = null;
+      setOpen(true);
+      if (early.trim()) setPendingQ(early.trim());
+    }
     return () => window.removeEventListener('open-ask-ai', onOpen);
   }, []);
 
@@ -287,6 +302,15 @@ export default function ChatWidget() {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (open && pendingQ && !busy) {
+      const q = pendingQ;
+      setPendingQ(null);
+      send(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, pendingQ, busy]);
 
   const waitingForFirstToken = busy && msgs[msgs.length - 1]?.role === 'user';
 

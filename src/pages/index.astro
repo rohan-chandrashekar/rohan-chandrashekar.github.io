@@ -1,34 +1,67 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero';
+import HeroV3 from '../components/hero/HeroV3';
 import FeaturedProjects from '../components/FeaturedProjects.astro';
 import HomeHighlights from '../components/HomeHighlights';
 import ProofSection from '../components/ProofSection';
 import ContactSection from '../components/ContactSection';
 import { profile } from '../lib/constants/profile';
+import { starterQuestions } from '../lib/ai/config';
 
 // Recruiter path: keep the homepage milestones recent + professional.
 // The full journey (school trips, sports, etc.) lives on the Activities page.
 const recentHighlights = profile.homeSection.highlights.slice(0, 8);
 
+const [firstName, ...rest] = profile.name.split(' ');
+
 const ctas = [
   { label: 'View Resume', href: profile.links.resume, external: true, primary: true },
   { label: 'GitHub', href: profile.links.github, external: true },
   { label: 'LinkedIn', href: profile.links.linkedin, external: true },
-  { label: 'Ask AI about me', href: '#ask-ai' },
+];
+
+// Every number here is quoted from the site's own content (profile.ts).
+const metrics = [
+  { value: 4.22, decimals: 2, label: 'GPA (out of 4.0)', sub: 'MSCS · Arizona State' },
+  { value: 58, suffix: 's', label: 'Mean time to verified recovery', sub: 'KubeMedic' },
+  { value: 100, suffix: '%', label: 'Root-cause accuracy', sub: 'KubeMedic · 35 incidents' },
+  { value: 1000, suffix: '×', label: 'Race replay speed', sub: 'PitWall-AI' },
+  { value: 400, suffix: '+', label: 'Peers · Best New Joiner', sub: 'Hewlett Packard Enterprise' },
+];
+
+// Nodes on the live-system blob. Colors match each project's diagram.
+const nodes = [
+  { label: 'KubeMedic', href: '/projects/kubemedic/', color: '#34d399' },
+  { label: 'HPE', href: '/about/', color: '#01a982' },
+  { label: 'PitWall-AI', href: '/projects/pitwall-ai/', color: '#fb7185' },
+  { label: 'Sluice', href: '/projects/go-sluice-telemetry/', color: '#22d3ee' },
+  { label: 'ASU', href: '/about/', color: '#ffc627' },
+  { label: 'TriageGraph', href: '/projects/triagegraph/', color: '#38bdf8' },
+  { label: '5G Slicing', href: '/projects/5g-network-slicing/', color: '#a78bfa' },
+  { label: 'MedTrace', href: '/projects/medtrace/', color: '#f472b6' },
+  { label: 'Aura', href: '/projects/aura/', color: '#34d399' },
+  { label: 'Zero-Retention', href: '/projects/zero-context-retention-engine/', color: '#a78bfa' },
+];
+const edges: [number, number][] = [
+  [1, 0], [1, 5], [0, 5], [4, 2], [4, 7], [4, 8], [2, 3], [3, 6], [8, 9], [1, 6], [4, 3],
 ];
 ---
 
 <BaseLayout title={`${profile.name} — Portfolio`}>
-  <Hero
+  <HeroV3
     client:load
-    greeting={profile.hero.greeting}
+    firstName={firstName}
+    lastName={rest.join(' ')}
     oneLiner={profile.heroV2.oneLiner}
-    chips={profile.heroV2.chips}
-    ctas={ctas}
-    paragraphs={[profile.heroV2.intro]}
+    intro={profile.heroV2.intro}
+    roles={profile.heroV2.chips}
     imageSrc={profile.hero.heroImage.src}
-    imageAlt={profile.hero.heroImage.alt}
+    imageAlt={profile.name}
+    questions={starterQuestions}
+    metrics={metrics}
+    ctas={ctas}
+    nodes={nodes}
+    edges={edges}
   />
 
   <FeaturedProjects />

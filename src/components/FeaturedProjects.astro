@@ -2,9 +2,27 @@
 import MotionReveal from './MotionReveal';
 import { profile } from '../lib/constants/profile';
 
+import fs from 'node:fs';
+import path from 'node:path';
+
 const featured = profile.featuredSlugs
   .map((slug) => profile.caseStudies.find((c) => c.slug === slug))
   .filter(Boolean);
+
+// Inline local SVG diagrams so CSS can animate them (data flowing along the
+// arrows). IDs are prefixed per project so several diagrams can share a page.
+const inlineSvg = (src: string, slug: string): string | null => {
+  if (!src.startsWith('/') || !src.endsWith('.svg')) return null;
+  try {
+    const raw = fs.readFileSync(path.join(process.cwd(), 'public', src), 'utf8');
+    return raw
+      .replace(/id="([^"]+)"/g, `id="${slug}-$1"`)
+      .replace(/url\(#([^)]+)\)/g, `url(#${slug}-$1)`)
+      .replace('<svg ', `<svg class="arch-svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${slug} architecture diagram" `);
+  } catch {
+    return null;
+  }
+};
 ---
 
 <section class="mt-10">
@@ -35,12 +53,16 @@ const featured = profile.featuredSlugs
           data-spotlight
         >
           <div class="relative aspect-[2/1] overflow-hidden border-b border-slate-200/60 dark:border-slate-800/70">
-            <img
-              src={c.cover.src}
-              alt={c.cover.alt}
-              loading="lazy"
-              class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-            />
+            {inlineSvg(c.cover.src, c.slug) ? (
+              <div class="h-full w-full transition duration-500 group-hover:scale-[1.03]" set:html={inlineSvg(c.cover.src, c.slug)} />
+            ) : (
+              <img
+                src={c.cover.src}
+                alt={c.cover.alt}
+                loading="lazy"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              />
+            )}
           </div>
           <div class="flex flex-1 flex-col p-5">
             <h3 class="text-lg font-semibold tracking-tight text-slate-950 dark:text-slate-50">{c.title}</h3>
