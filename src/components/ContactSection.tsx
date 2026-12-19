@@ -10,18 +10,61 @@ export default function ContactSection({ email }: Props) {
   const [from, setFrom] = useState('');
   const [message, setMessage] = useState('');
 
-  const mailtoHref = useMemo(() => {
-    const safeEmail = (email && email.includes('@')) ? email : 'your-email@example.com';
-    const subject = `Portfolio inquiry from ${name || 'Someone'}`;
-    const body = `Name: ${name || '-'}\nEmail: ${from || '-'}\n\nMessage:\n${message || '-'}\n`;
-    return `mailto:${safeEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
+
+  const draft = useMemo(() => {
+    const to = email && email.includes('@') ? email : 'your-email@example.com';
+    const subject = `Portfolio inquiry from ${name.trim() || 'Someone'}`;
+    const body = `Name: ${name.trim() || '-'}\nEmail: ${from.trim() || '-'}\n\nMessage:\n${message.trim()}\n`;
+    const q = (k: Record<string, string>) =>
+      Object.entries(k)
+        .map(([key, v]) => `${key}=${encodeURIComponent(v)}`)
+        .join('&');
+    return {
+      to,
+      mailto: `mailto:${to}?${q({ subject, body })}`,
+      // Web compose screens, for visitors without a desktop mail app.
+      gmail: `https://mail.google.com/mail/?view=cm&fs=1&${q({ to, su: subject, body })}`,
+      outlook: `https://outlook.office.com/mail/deeplink/compose?${q({ to, subject, body })}`,
+    };
   }, [email, name, from, message]);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Opens the user's default mail app with the message pre-filled.
-    window.location.href = mailtoHref;
+    if (!message.trim()) {
+      setError('Please write a short message first.');
+      return;
+    }
+    setError('');
+    setSent(true);
+    // Opens the visitor's default mail app with the message pre-filled.
+    // If they have none, the Gmail / Outlook buttons below take over.
+    window.location.href = draft.mailto;
   };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(draft.to);
+    } catch {
+      // Older browsers / non-secure contexts
+      const t = document.createElement('textarea');
+      t.value = draft.to;
+      t.setAttribute('readonly', '');
+      t.style.position = 'fixed';
+      t.style.opacity = '0';
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const chip =
+    'inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:-translate-y-0.5 hover:border-slate-300 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-100 dark:hover:border-slate-600';
 
   return (
     <section className="mt-28" id="contact">
@@ -99,7 +142,13 @@ export default function ContactSection({ email }: Props) {
                   </span>
                   <textarea
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      if (error) setError('');
+                    }}
+                    required
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? 'contact-error' : undefined}
                     placeholder="What would you like to build together?"
                     rows={6}
                     className="rounded-2xl border border-slate-200/70 bg-white/70 px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-slate-300 focus:ring-2 focus:ring-slate-950/10 dark:border-slate-800/70 dark:bg-slate-950/30 dark:text-slate-50 dark:placeholder:text-slate-500 dark:focus:border-slate-700 dark:focus:ring-slate-50/10"
@@ -115,7 +164,46 @@ export default function ContactSection({ email }: Props) {
                     <span className="relative z-10">Send message</span>
                     <span className="absolute inset-0 opacity-0 transition group-hover:opacity-100 luxe-gradient" />
                   </button>
+                  {error ? (
+                    <p id="contact-error" role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                      {error}
+                    </p>
+                  ) : null}
                 </div>
+
+                {sent ? (
+                  <div
+                    role="status"
+                    className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-slate-800/80 dark:bg-slate-900/40"
+                  >
+                    <p className="text-sm text-slate-700 dark:text-slate-200">
+                      Your mail app should open with the message ready to send.{' '}
+                      <span className="font-semibold">Didn’t open?</span> Send it from your browser instead:
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <a href={draft.gmail} target="_blank" rel="noopener noreferrer" className={chip}>
+                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/google/google-original.svg" alt="" className="h-4 w-4" />
+                        Open in Gmail
+                      </a>
+                      <a href={draft.outlook} target="_blank" rel="noopener noreferrer" className={chip}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+                          <rect x="2" y="5" width="13" height="14" rx="2" fill="#0a64ad" />
+                          <text x="8.5" y="15.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff" fontFamily="Arial, sans-serif">O</text>
+                          <path d="M15 8h6.2c.4 0 .8.4.8.8v6.4c0 .4-.4.8-.8.8H15z" fill="#28a8ea" />
+                          <path d="M15 9.2l3.6 2.6L22 9.2" fill="none" stroke="#fff" strokeWidth="1" />
+                        </svg>
+                        Open in Outlook
+                      </a>
+                      <button type="button" onClick={copyEmail} className={chip}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                          <rect x="9" y="9" width="12" height="12" rx="2" />
+                          <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+                        </svg>
+                        {copied ? 'Copied!' : 'Copy email address'}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </form>
               </MotionReveal>
             </div>
