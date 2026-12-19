@@ -1,20 +1,29 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/v3/PageHeader.astro';
 import ActivitiesFeedSide from '../components/ActivitiesFeedSide';
+import { activities } from '../lib/constants/activities';
 import { profile } from '../lib/constants/profile';
+
+const years = activities.map((a) => Number(a.date?.slice(0, 4))).filter(Boolean);
+const photos = activities.reduce((n, a) => n + (a.images?.length ?? 0), 0);
+const categories = new Set(activities.map((a) => a.category));
 ---
 
 <BaseLayout title={`${profile.name} — Activities`} description="Volunteering, edu-ventures, and corporate activities">
-  <div class="mt-6">
-    <h1 class="page-title">Activities</h1>
-    <div class="accent-bar"></div>
+  <PageHeader
+    path="~/activities"
+    title="Activities"
+    subtitle="The experiences that shaped my curiosity, leadership, and community spirit — all in one place."
+    stats={[
+      { value: activities.length, label: 'entries' },
+      { value: `${Math.min(...years)}–${Math.max(...years)}`, label: '' },
+      { value: categories.size, label: 'categories' },
+      { value: photos, label: 'photos' },
+    ]}
+  />
 
-    <p class="page-subtitle">
-      The experiences that shaped my curiosity, leadership, and community spirit — all in one place.
-    </p>
-  </div>
-
-  <div class="mt-10">
+  <div class="mt-12">
     <ActivitiesFeedSide client:load />
   </div>
 </BaseLayout>

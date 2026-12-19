@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 
 type Item = {
   title: string;
@@ -62,6 +61,25 @@ function bibtexFor(item: Item) {
 }`;
 }
 
+// "Research Paper Submitted - IEEE …" → kind + venue
+export function kindOf(cta: string) {
+  const head = cta.split(' - ')[0].toLowerCase();
+  if (head.includes('journal')) return { key: 'journal', label: 'journal-article' };
+  if (head.includes('talk')) return { key: 'talk', label: 'lightning-talk' };
+  if (head.includes('white')) return { key: 'white-paper', label: 'white-paper' };
+  return { key: 'paper', label: 'conference-paper' };
+}
+
+function statusOf(meta?: string[]) {
+  const m = (meta || []).join(' ');
+  if (/best paper award/i.test(m)) return { text: '★ best paper award', cls: 'border-amber-400/40 bg-amber-400/10 text-amber-600 dark:text-amber-300' };
+  if (/under review/i.test(m)) return { text: '◷ under review', cls: 'border-sky-400/40 bg-sky-400/10 text-sky-600 dark:text-sky-300' };
+  if (/accepted for publication/i.test(m)) return { text: '✓ accepted', cls: 'border-emerald-400/40 bg-emerald-400/10 text-emerald-600 dark:text-emerald-300' };
+  if (/presented|delivered/i.test(m)) return { text: '✓ presented', cls: 'border-emerald-400/40 bg-emerald-400/10 text-emerald-600 dark:text-emerald-300' };
+  if (/submitted/i.test(m)) return { text: '↑ submitted', cls: 'border-slate-400/40 bg-slate-400/10 text-slate-600 dark:text-slate-300' };
+  return null;
+}
+
 function CopyBibtex({ item }: { item: Item }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -75,17 +93,25 @@ function CopyBibtex({ item }: { item: Item }) {
           setTimeout(() => setCopied(false), 1500);
         });
       }}
-      className="rounded-full border border-slate-200/70 bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-white dark:border-slate-800/70 dark:bg-slate-950/40 dark:text-slate-200 dark:hover:bg-slate-950/70"
+      className="relative z-10 rounded-md border border-slate-200/80 px-2 py-0.5 font-mono text-[11px] text-slate-600 transition hover:border-violet-400/60 hover:text-slate-900 dark:border-slate-700/80 dark:text-slate-300 dark:hover:text-white"
       aria-label={`Copy BibTeX citation for ${item.title}`}
     >
-      {copied ? 'Copied ✓' : 'Copy BibTeX'}
+      {copied ? 'copied ✓' : 'copy bibtex'}
     </button>
   );
 }
 
+const KINDS = [
+  { key: 'all', label: '--all' },
+  { key: 'paper', label: '--papers' },
+  { key: 'journal', label: '--journal' },
+  { key: 'talk', label: '--talks' },
+  { key: 'white-paper', label: '--white-papers' },
+];
+
 export default function ResearchExplorer({ items }: Props) {
-  const reduce = useReducedMotion();
   const [q, setQ] = useState('');
+  const [kind, setKind] = useState('all');
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -102,77 +128,100 @@ export default function ResearchExplorer({ items }: Props) {
   }, []);
 
   const normalized = useMemo(() => {
-    return items.map((it) => {
+    return items.map((it, i) => {
       const tags = (it.tags?.length ? it.tags : inferTags(it.title)).map((s) => s.trim());
-      const search = `${it.title} ${(it.meta || []).join(' ')} ${(it.summary || '')}`.toLowerCase();
-      return { ...it, tags, search };
+      const search = `${it.title} ${(it.meta || []).join(' ')} ${it.summary || ''} ${tags.join(' ')}`.toLowerCase();
+      const year = (it.meta || []).join(' ').match(/20\d{2}/)?.[0] ?? it.cta.match(/20\d{2}/)?.[0] ?? '';
+      const venue = it.cta.split(' - ').slice(1).join(' - ');
+      return { ...it, tags, search, n: i + 1, kind: kindOf(it.cta), status: statusOf(it.meta), year, venue };
     });
   }, [items]);
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return normalized.filter((it) => {
-      const qOK = query ? it.search.includes(query) : true;
-      return qOK;
-    });
-  }, [normalized, q]);
+    return normalized.filter((it) => (kind === 'all' || it.kind.key === kind) && (!query || it.search.includes(query)));
+  }, [normalized, q, kind]);
+
+  const present = new Set(normalized.map((n) => n.kind.key));
 
   return (
     <div>
-      <div className="card rounded-3xl p-4 backdrop-blur">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full">
+      <div className="term">
+        <div className="term-bar"><i /><i /><i /><span>~/papers — search</span></div>
+        <div className="p-3 sm:p-4">
+          <label className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2.5 font-mono text-sm focus-within:border-violet-400/60 focus-within:ring-2 focus-within:ring-violet-400/20 dark:border-slate-800/80 dark:bg-slate-950/50">
+            <span className="shrink-0 text-emerald-600 dark:text-emerald-400">$ grep -i</span>
             <input
               ref={inputRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search research…"
-              className="w-full rounded-2xl border border-slate-200/70 dark:border-slate-800/70 bg-white/70 dark:bg-slate-950/40 pl-4 pr-14 py-2.5 text-sm text-slate-900 dark:text-slate-50 shadow-soft backdrop-blur outline-none focus:ring-2 focus:ring-sky-400/50"
+              placeholder="quantum, NLP, security…"
+              aria-label="Search publications"
+              className="min-w-0 flex-1 bg-transparent text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-50 dark:placeholder:text-slate-500"
             />
-          <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">⌘K</div>
+            <kbd className="hidden shrink-0 rounded border border-slate-200 px-1.5 text-[10px] text-slate-400 sm:inline dark:border-slate-700">⌘K</kbd>
+          </label>
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filter by type">
+            {KINDS.filter((k) => k.key === 'all' || present.has(k.key)).map((k) => (
+              <button key={k.key} type="button" className="flag-chip" aria-pressed={kind === k.key} onClick={() => setKind(k.key)}>
+                {k.label}
+              </button>
+            ))}
+            <span className="ml-auto font-mono text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite">
+              {filtered.length} / {normalized.length}
+            </span>
           </div>
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-5">
-        {filtered.map((r, idx) => {
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {filtered.map((r) => {
+          const best = /best paper award/i.test((r.meta || []).join(' '));
           return (
-            <motion.a
+            <a
               key={r.link}
               href={r.link}
               target="_blank"
               rel="noreferrer"
-              className="card block rounded-3xl p-6 transition hover:-translate-y-0.5"              whileHover={reduce ? undefined : { scale: 1.006 }}
+              data-tilt="4"
+              className={`term tilt group flex flex-col ${best ? 'holo bento-hero lg:col-span-2' : ''}`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{r.cta}</div>
-                <div className="flex items-center gap-2">
+              {best ? <span className="beam" aria-hidden="true" /> : null}
+              <div className="term-bar">
+                <i /><i /><i />
+                <span>[{String(r.n).padStart(2, '0')}] {r.kind.label}{r.year ? ` · ${r.year}` : ''}</span>
+                <div className="ml-auto flex shrink-0 items-center gap-2">
                   <CopyBibtex item={r} />
-                  <div className="text-xs text-slate-500 dark:text-slate-400">Open →</div>
+                  <b className="hidden font-normal text-slate-400 group-hover:text-slate-700 sm:inline dark:group-hover:text-slate-200">open ↗</b>
                 </div>
               </div>
-
-              <div className="mt-2 text-xl font-semibold text-slate-950 dark:text-slate-50">{r.title}</div>
-
-              <div className="mt-3 flex flex-wrap gap-2">
-                {r.tags.map((t) => (
-                  <span
-                    key={t}
-                    className="inline-flex items-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 dark:bg-slate-950/70 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200"
-                  >
-                    {t}
-                  </span>
-                ))}
+              <div className="tilt-pop relative flex flex-1 flex-col p-5">
+                {r.status ? (
+                  <span className={`mb-3 inline-flex w-fit rounded-full border px-2 py-0.5 font-mono text-[11px] ${r.status.cls}`}>{r.status.text}</span>
+                ) : null}
+                <h3 className={`font-display font-bold tracking-tight ${best ? 'holo-text text-2xl sm:text-3xl' : 'text-xl text-slate-950 dark:text-white'}`}>
+                  {r.title}
+                </h3>
+                {r.venue ? <div className="mt-2 font-mono text-[12px] text-violet-600 dark:text-violet-400">@ {r.venue}</div> : null}
+                {(r.summary || r.meta?.length) ? (
+                  <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    {r.summary}{r.summary && r.meta?.length ? ' ' : ''}{metaToParagraph(r.meta)}
+                  </p>
+                ) : null}
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {r.tags.map((t) => (
+                    <span key={t} className="rounded-md border border-slate-200/80 px-1.5 py-0.5 font-mono text-[10.5px] text-slate-600 dark:border-slate-800/80 dark:text-slate-400">
+                      {t}
+                    </span>
+                  ))}
+                </div>
               </div>
-
-              {(r.summary || r.meta?.length) ? (
-                <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                  {r.summary}{r.summary && r.meta?.length ? ' ' : ''}{metaToParagraph(r.meta)}
-                </p>
-              ) : null}
-            </motion.a>
+            </a>
           );
         })}
+        {filtered.length === 0 ? (
+          <p className="py-10 text-center font-mono text-sm text-slate-500 lg:col-span-2">grep: no matches — try another term or --all.</p>
+        ) : null}
       </div>
     </div>
   );

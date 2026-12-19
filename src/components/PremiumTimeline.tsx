@@ -34,11 +34,11 @@ export default function PremiumTimeline({ items, compact = false }: Props) {
   return (
     <div ref={ref} className="relative">
       {/* base line */}
-      <div className="absolute left-[13px] top-0 h-full w-px bg-slate-200/80" />
+      <div className="absolute left-[13px] top-0 h-full w-px bg-slate-200/80 dark:bg-slate-800/80" />
 
       {/* animated progress line */}
       <motion.div
-        className="absolute left-[13px] top-0 h-full w-px origin-top bg-gradient-to-b from-slate-900 dark:from-slate-100 via-slate-900 to-transparent"
+        className="absolute left-[12.5px] top-0 h-full w-[2px] origin-top bg-gradient-to-b from-violet-500 via-sky-400 to-emerald-400/0 shadow-[0_0_10px_rgba(139,92,246,0.5)]"
         style={reduce ? undefined : ({ scaleY: progress } as any)}
       />
 
@@ -48,12 +48,11 @@ export default function PremiumTimeline({ items, compact = false }: Props) {
             {/* dot */}
             <div className="absolute left-[-30px] top-[10px]">
               <div className="relative">
-                <div className="absolute -inset-2 rounded-full bg-gradient-to-br from-sky-200/70 via-violet-200/50 to-emerald-200/50 blur" />
-                <div className="h-3 w-3 rounded-full bg-slate-900 dark:bg-slate-100 ring-4 ring-white" />
+                <div className="act-dot h-3 w-3 rounded-full" style={{ background: '#a78bfa', ['--dot' as any]: '#a78bfa' }} />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800/70 bg-white dark:bg-slate-950/60 dark:bg-slate-950/60 p-4 shadow-[0_18px_45px_rgba(16,24,40,0.06)] backdrop-blur">
+            <div data-tilt="3" className="tilt rounded-2xl border border-slate-200 bg-white/80 p-4 backdrop-blur transition dark:border-slate-800/70 dark:bg-slate-950/50">
               <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                 <div className="min-w-0 flex items-start gap-3">
   {it.hideLogo ? null : (

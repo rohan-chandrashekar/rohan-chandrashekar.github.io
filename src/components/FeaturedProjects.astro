@@ -10,23 +10,29 @@ const featured = profile.featuredSlugs
   .filter(Boolean) as (typeof profile.caseStudies)[number][];
 
 const total = String(featured.length).padStart(2, '0');
+
+type Props = { kicker?: string; title?: string; subtitle?: string; showAll?: boolean };
+const {
+  kicker = '01 / featured work',
+  title = "Things I've built",
+  subtitle = 'The four projects that best show what I build — each with a full case study.',
+  showAll = true,
+} = Astro.props;
 ---
 
-<section class="mt-24 sm:mt-28" id="featured">
+<section class="mt-16 sm:mt-20" id="featured">
   <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <div>
-      <div class="section-kicker">01 / featured work</div>
-      <h2 class="section-title">Things I've built</h2>
-      <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-        The four projects that best show what I build — each with a full case study.
-      </p>
+      <div class="section-kicker">{kicker}</div>
+      <h2 class="section-title">{title}</h2>
+      <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">{subtitle}</p>
     </div>
-    <a
+    {showAll && <a
       class="inline-flex items-center gap-2 font-mono text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-500 dark:text-slate-100 dark:decoration-slate-700 dark:hover:decoration-slate-500"
       href="/projects/"
     >
       ls ~/projects <span aria-hidden="true">→</span>
-    </a>
+    </a>}
   </div>
 
   <div class="relative mt-10 lg:grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12" data-showcase>

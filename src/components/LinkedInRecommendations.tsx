@@ -22,13 +22,12 @@ export default function LinkedInRecommendations({
   };
 
   return (
-    <section className="mt-14">
+    <section className="mt-24" id="recommendations">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            LinkedIn Recommendations
-          </h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+          <div className="section-kicker">05 / recommendations</div>
+          <h2 className="section-title">What people say</h2>
+          <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
             A few words from people I&apos;ve worked with — clipped for readability, expandable when you want the full story.
           </p>
         </div>
@@ -45,7 +44,8 @@ export default function LinkedInRecommendations({
               href={r.url}
               target="_blank"
               rel="noreferrer"
-              className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/70 p-4 shadow-[0_12px_45px_rgba(16,24,40,0.06)] backdrop-blur transition hover:-translate-y-0.5 hover:border-slate-300/80 dark:border-white/10 dark:bg-white/5"
+              data-tilt="4"
+              className="term tilt group relative block p-4"
             >
               <div className="flex items-start gap-3">
                 <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full ring-1 ring-slate-900/10 dark:ring-white/10 bg-white/60 dark:bg-white/10">

@@ -1,19 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ResearchExplorer from '../components/ResearchExplorer';
+import PageHeader from '../components/v3/PageHeader.astro';
+import ResearchExplorer, { kindOf } from '../components/ResearchExplorer';
 import { profile } from '../lib/constants/profile';
+
+const kinds = profile.research.map((r) => kindOf(r.cta).key);
+const count = (k: string) => kinds.filter((x) => x === k).length;
+const plural = (n: number, one: string) => (n === 1 ? one : `${one}s`);
+const stats = [
+  ['paper', 'conference paper'],
+  ['journal', 'journal article'],
+  ['talk', 'talk'],
+  ['white-paper', 'white paper'],
+]
+  .map(([k, one]) => ({ value: count(k), label: plural(count(k), one) }))
+  .filter((s) => s.value > 0);
 ---
 
 <BaseLayout title={`${profile.name} — Publications & Research`} description="Peer-reviewed publications, conference talks, journal submissions, and technical white papers by Rohan Chandrashekar.">
-  <div class="mt-6">
-    <h1 class="page-title">Publications & Research</h1>
-    <div class="accent-bar"></div>
-<p class="page-subtitle">
-      Peer-reviewed papers, conference talks, journal submissions, and white papers — directly linked, with one-click BibTeX.
-    </p>
-  </div>
+  <PageHeader
+    path="~/papers"
+    title="Publications & Research"
+    subtitle="Peer-reviewed papers, conference talks, journal submissions, and white papers — directly linked, with one-click BibTeX."
+    stats={stats}
+  />
 
-  <div class="mt-8">
+  <div class="mt-10">
     <ResearchExplorer client:load items={profile.research} />
   </div>
 </BaseLayout>

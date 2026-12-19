@@ -1,0 +1,59 @@
+---
+// Shared v3 page header: terminal prompt that types itself, a big display
+// title whose letters rise in (last word in the gradient), a subtitle and
+// optional stat chips. Pure CSS animation, so it renders fully without JS.
+type Stat = { value: string | number; label: string };
+type Props = { path: string; title: string; subtitle?: string; stats?: Stat[] };
+const { path, title, subtitle, stats = [] } = Astro.props;
+
+const cmd = `cd ${path}`;
+const words = title.split(' ');
+let n = 0;
+const letters = words.map((w, wi) => ({
+  last: wi === words.length - 1 && words.length > 1,
+  chars: w.split('').map((ch) => ({ ch, delay: (0.45 + n++ * 0.03).toFixed(3) })),
+}));
+const after = (0.45 + n * 0.03 + 0.1).toFixed(2);
+---
+
+<header class="page-hero relative isolate pb-4 pt-6 sm:pt-10">
+  <div aria-hidden="true" class="hero-grid pointer-events-none absolute inset-0 -z-10 opacity-60"></div>
+  <div aria-hidden="true" class="page-hero-glow pointer-events-none absolute -z-10"></div>
+
+  <div class="hero-in inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-1.5 font-mono text-[13px] text-slate-600 backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/60 dark:text-slate-300">
+    <span><span class="text-emerald-600 dark:text-emerald-400">rohan@asu</span><span class="text-slate-400">:</span><span class="text-sky-600 dark:text-sky-400">~</span><span class="text-slate-400">$</span></span>
+    <span class="type-cmd" style={`--n:${cmd.length}`}>{cmd}</span><span class="hero-caret" aria-hidden="true">▍</span>
+  </div>
+
+  <h1 class="mt-5 font-display text-[clamp(2.6rem,7vw,5rem)] font-bold leading-[0.95] tracking-[-0.035em] text-slate-950 dark:text-white">
+    <span class="sr-only">{title}</span>
+    <span aria-hidden="true">
+      {letters.map((w, wi) => (
+        <>
+          <span class="inline-block whitespace-nowrap overflow-hidden pb-[0.08em] align-bottom">
+            {w.chars.map((c) => (
+              <span class={`hero-letter inline-block ${w.last ? 'hero-gradient-text' : ''}`} style={`animation-delay:${c.delay}s`}>{c.ch}</span>
+            ))}
+          </span>
+          {wi < letters.length - 1 ? ' ' : ''}
+        </>
+      ))}
+    </span>
+  </h1>
+
+  {subtitle && (
+    <p class="hero-in mt-5 max-w-2xl text-pretty text-base text-slate-600 sm:text-lg dark:text-slate-300" style={`animation-delay:${after}s`}>
+      {subtitle}
+    </p>
+  )}
+
+  {stats.length > 0 && (
+    <div class="hero-in mt-6 flex flex-wrap gap-2 font-mono text-[12px]" style={`animation-delay:${(Number(after) + 0.12).toFixed(2)}s`}>
+      {stats.map((s) => (
+        <span class="rounded-lg border border-slate-200/80 bg-white/70 px-2.5 py-1 text-slate-600 backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/50 dark:text-slate-400">
+          <span class="font-semibold text-violet-600 dark:text-violet-400">{s.value}</span> {s.label}
+        </span>
+      ))}
+    </div>
+  )}
+</header>

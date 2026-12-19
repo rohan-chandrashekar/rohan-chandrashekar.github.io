@@ -196,32 +196,7 @@ const rails = [logos.slice(0, half), logos.slice(half)];
       root.classList.add('tr-run');
     }
 
-    // 2) Tilt + light that follows the pointer (mouse / pen only).
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    root.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
-      let raf = 0;
-      const max = el.classList.contains('holo') ? 9 : 6;
-      el.addEventListener('pointermove', (e) => {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          const r = el.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width; // 0..1
-          const py = (e.clientY - r.top) / r.height;
-          el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-          el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-          el.style.setProperty('--px', (px - 0.5).toFixed(3));
-          el.style.setProperty('--py', (py - 0.5).toFixed(3));
-          el.style.setProperty('--ry', `${((px - 0.5) * max * 2).toFixed(2)}deg`);
-          el.style.setProperty('--rx', `${((0.5 - py) * max * 2).toFixed(2)}deg`);
-          el.classList.add('is-tilting');
-        });
-      });
-      el.addEventListener('pointerleave', () => {
-        cancelAnimationFrame(raf);
-        el.classList.remove('is-tilting');
-        ['--rx', '--ry', '--px', '--py'].forEach((p) => el.style.removeProperty(p));
-      });
-    });
+    // Tilt + light on [data-tilt] tiles is handled site-wide by MotionFx.
   }
   initTrackRecord();
   document.addEventListener('astro:page-load', initTrackRecord);

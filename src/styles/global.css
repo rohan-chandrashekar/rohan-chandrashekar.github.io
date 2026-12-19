@@ -786,3 +786,115 @@ body {
     overflow-x: clip;
   }
 }
+
+/* ===================== v3 phase 3: shared page pieces ===================== */
+.tilt { position: relative; }
+
+/* typed command in the page header prompt */
+.type-cmd {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  width: calc(var(--n) * 1ch);
+  animation: type-cmd 0.8s steps(var(--n)) 0.15s both;
+}
+@keyframes type-cmd { from { width: 0; } }
+
+.page-hero-glow {
+  inset: -6rem 0 auto 0;
+  height: 26rem;
+  background:
+    radial-gradient(40% 60% at 78% 30%, rgba(139, 92, 246, 0.18), transparent 70%),
+    radial-gradient(35% 55% at 95% 10%, rgba(56, 189, 248, 0.16), transparent 70%),
+    radial-gradient(30% 50% at 60% 0%, rgba(52, 211, 153, 0.1), transparent 70%);
+  filter: blur(8px);
+  animation: glow-drift 14s ease-in-out infinite alternate;
+}
+@keyframes glow-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-4%, 3%, 0); }
+}
+
+/* generic scroll reveal */
+[data-reveal] { transition: opacity 0.7s ease var(--rd, 0ms), translate 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms), filter 0.7s ease var(--rd, 0ms); }
+[data-reveal].reveal-pending { opacity: 0; translate: 0 18px; filter: blur(5px); }
+.tilt[data-reveal] {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.7s ease var(--rd, 0ms),
+    translate 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms), filter 0.7s ease var(--rd, 0ms),
+    border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.tilt.is-tilting[data-reveal] { transition-duration: 0.08s, 0.7s, 0.8s, 0.7s, 0.3s, 0.3s; }
+
+/* terminal window chrome */
+.term {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+}
+.dark .term { border-color: rgba(148, 163, 184, 0.13); background: rgba(2, 6, 23, 0.6); }
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  padding: 0.55rem 0.85rem;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: rgb(100 116 139);
+}
+.dark .term-bar { border-color: rgba(148, 163, 184, 0.1); color: rgb(148 163 184); }
+.term-bar > i { width: 9px; height: 9px; border-radius: 9999px; flex: none; }
+.term-bar > i:nth-child(1) { background: rgba(251, 113, 133, 0.85); }
+.term-bar > i:nth-child(2) { background: rgba(251, 191, 36, 0.85); }
+.term-bar > i:nth-child(3) { background: rgba(52, 211, 153, 0.85); }
+.term-bar > span { min-width: 0; margin-left: 0.4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* filter chips styled as CLI flags */
+.flag-chip {
+  border-radius: 0.6rem;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: rgba(255, 255, 255, 0.7);
+  padding: 0.3rem 0.65rem;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: rgb(71 85 105);
+  transition: all 0.2s ease;
+}
+.dark .flag-chip { border-color: rgba(148, 163, 184, 0.15); background: rgba(2, 6, 23, 0.5); color: rgb(148 163 184); }
+.flag-chip:hover { border-color: rgba(139, 92, 246, 0.5); color: rgb(15 23 42); }
+.dark .flag-chip:hover { color: #fff; }
+.flag-chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .type-cmd { animation: none !important; }
+  .page-hero-glow { animation: none !important; }
+  [data-reveal].reveal-pending { opacity: 1; translate: none; filter: none; }
+}
+
+/* Activities timeline dots: glow + slow pulse in the category colour */
+.act-dot {
+  position: relative;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot) 22%, transparent), 0 0 18px var(--dot);
+}
+.act-dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 1px solid var(--dot);
+  opacity: 0;
+  animation: dot-ping 2.8s ease-out infinite;
+}
+@keyframes dot-ping {
+  0% { transform: scale(0.6); opacity: 0.7; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .act-dot::after { animation: none; } }
