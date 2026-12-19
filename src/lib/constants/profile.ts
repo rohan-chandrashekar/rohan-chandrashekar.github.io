@@ -66,6 +66,10 @@ export const profile = {
     ],
   },
 
+  // Shown on the About page (skills ribbon) and used by the AI assistant.
+  skills: ["Software Development", "Cybersecurity", "Cryptography", "Big Data Processing", "Automation", "Machine Learning", "Artificial Intelligence", "Natural Language Processing", "Deep Learning", "Quantum Computing", "Post Quantum Cryptography"],
+  technologies: ["C", "C++", "Python", "TensorFlow", "PyTorch", "Git", "Docker", "Kubernetes", "Scikit-Learn", "Numpy"],
+
   experience: [
     {
       org: "Hewlett Packard Enterprise (HPE)",

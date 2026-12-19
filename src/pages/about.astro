@@ -6,8 +6,7 @@ import MarqueeRibbons from '../components/MarqueeRibbons';
 import LinkedInRecommendations from '../components/LinkedInRecommendations';
 import { profile } from '../lib/constants/profile';
 
-const skills = ["Software Development", "Cybersecurity", "Cryptography", "Big Data Processing", "Automation", "Machine Learning", "Artificial Intelligence", "Natural Language Processing", "Deep Learning", "Quantum Computing", "Post Quantum Cryptography"];
-const technologies = ["C", "C++", "Python", "TensorFlow", "PyTorch", "Git", "Docker", "Kubernetes", "Scikit-Learn", "Numpy"];
+const { skills, technologies } = profile;
 
 const experienceItems = profile.experience.map((e) => ({
   title: e.title,

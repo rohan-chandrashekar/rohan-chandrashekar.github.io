@@ -1,0 +1,12 @@
+{
+  "name": "portfolio-chat-relay",
+  "private": true,
+  "type": "module",
+  "description": "Tiny Vercel function that relays the portfolio's AI chat to Groq's free tier.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
