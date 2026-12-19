@@ -1,132 +1,228 @@
 ---
 import { profile } from '../lib/constants/profile';
 
-// Bento layout over the existing proof data (same content, new arrangement).
+// Track record: the same proof data, shown as collectible "holo" cards that
+// tilt and catch the light, slot-machine counters, and a two-way logo rail.
 const { stats, badges, logos } = profile.proof;
 const find = (prefix: string) => badges.find((b) => b.title.startsWith(prefix));
 const bnj = find('Best New Joiner');
 const paper = find('Best Paper');
 const rest = badges.filter((b) => b !== bnj && b !== paper);
 
-const statAccent = ['text-sky-600 dark:text-sky-400', 'text-violet-600 dark:text-violet-400', 'text-emerald-600 dark:text-emerald-400', 'text-amber-600 dark:text-amber-400'];
+const logoFor = (title: string) => {
+  const key = ['ISO', 'MIT', 'Wharton'].find((k) => title.includes(k));
+  return key ? logos.find((l) => l.name.includes(key))?.icon : undefined;
+};
+const yearOf = (s?: string) => s?.match(/(19|20)\d{2}/)?.[0];
+
+const accents = [
+  { text: 'text-sky-500 dark:text-sky-400', bar: 'from-sky-400 to-cyan-300' },
+  { text: 'text-violet-500 dark:text-violet-400', bar: 'from-violet-500 to-fuchsia-400' },
+  { text: 'text-emerald-500 dark:text-emerald-400', bar: 'from-emerald-400 to-teal-300' },
+  { text: 'text-amber-500 dark:text-amber-400', bar: 'from-amber-400 to-orange-300' },
+];
+const DIGITS = Array.from({ length: 20 }, (_, i) => i % 10);
 const initials = (n: string) => n.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const half = Math.ceil(logos.length / 2);
+const rails = [logos.slice(0, half), logos.slice(half)];
 ---
 
-<section class="mt-28" id="track-record">
-  <div class="section-kicker">02 / track record</div>
-  <h2 class="section-title">Proof, at a glance</h2>
-  <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-    A quick, skimmable view of awards, certifications, and impact.
-  </p>
+<section class="mt-24 sm:mt-28" id="track-record">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <div class="section-kicker">01 / track record</div>
+      <h2 class="section-title">Proof, at a glance</h2>
+      <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
+        A quick, skimmable view of awards, certifications, and impact.
+      </p>
+    </div>
+    <div class="hidden font-mono text-[11px] text-slate-400 sm:block dark:text-slate-500" aria-hidden="true">
+      hover the cards ✦
+    </div>
+  </div>
 
-  <div class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:auto-rows-[minmax(132px,auto)]" data-countup-root>
+  <div class="tr-grid mt-9 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:auto-rows-[minmax(150px,auto)]" data-tr>
     {bnj && (
-      <div class="bento bento-hero col-span-2 lg:row-span-2 flex flex-col justify-between" data-spotlight>
-        <div class="flex items-center gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-          <img src="/images/platforms/hpe.png" alt="" class="h-5 w-5 rounded object-contain" loading="lazy" />
+      <article class="tr-tile tilt holo bento-hero col-span-2 flex min-h-[300px] flex-col justify-between lg:row-span-2" data-tilt>
+        <span class="beam" aria-hidden="true"></span>
+        <svg class="tr-emblem" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="tr-em" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#38bdf8" /><stop offset=".5" stop-color="#a78bfa" /><stop offset="1" stop-color="#34d399" />
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#tr-em)" stroke-width="1.2">
+            <circle cx="100" cy="100" r="92" stroke-dasharray="2 6" />
+            <circle cx="100" cy="100" r="74" />
+            <path d="M100 30 L118 82 L172 82 L128 114 L145 168 L100 135 L55 168 L72 114 L28 82 L82 82 Z" />
+          </g>
+        </svg>
+        <div class="tilt-pop relative flex items-center gap-2.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="grid h-7 w-7 place-items-center rounded-md bg-white ring-1 ring-slate-900/10">
+            <img src="/images/platforms/hpe.png" alt="" class="h-5 w-5 object-contain" loading="lazy" />
+          </span>
           hewlett-packard-enterprise
+          <span class="ml-auto rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-amber-600 dark:text-amber-300">★ award{yearOf(bnj.detail) ? ` · ${yearOf(bnj.detail)}` : ''}</span>
         </div>
-        <div class="mt-8">
-          <div class="font-display text-6xl font-bold tracking-tight sm:text-7xl">
-            <span class="hero-gradient-text">400+</span>
-          </div>
-          <div class="mt-2 font-display text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
-            {bnj.title}
-          </div>
-          <div class="mt-1 text-sm text-slate-600 dark:text-slate-400">{bnj.detail}</div>
+        <div class="tilt-pop relative mt-10">
+          <h3 class="holo-text font-display text-[clamp(2.6rem,5.2vw,4.4rem)] font-bold leading-[0.95] tracking-[-0.03em]">
+            {bnj.title.split(' ').slice(0, 2).join(' ')}<br />{bnj.title.split(' ').slice(2).join(' ')}
+          </h3>
+          <p class="mt-3 max-w-sm text-sm text-slate-600 dark:text-slate-300">{bnj.detail}</p>
         </div>
-      </div>
+      </article>
     )}
 
     {stats.map((s, i) => (
-      <div class="bento flex flex-col justify-between" data-spotlight>
-        <div class={`font-mono text-4xl font-semibold tracking-tight tabular ${statAccent[i % statAccent.length]}`}>
-          <span data-countup={s.value}>{s.value}</span>{s.suffix}
+      <article class="tr-tile tilt flex flex-col justify-between" data-tilt>
+        <div class={`tilt-pop font-mono text-[2.6rem] font-semibold leading-none tracking-tight ${accents[i % 4].text}`}>
+          <span class="sr-only">{s.value}{s.suffix}</span>
+          <span class="odo" aria-hidden="true">
+            {String(s.value).split('').map((d, k) => (
+              <span class="odo-col">
+                <span class="odo-strip" data-digit={d} style={`--d:${10 + Number(d)};--k:${k}`}>
+                  {DIGITS.map((n) => <span>{n}</span>)}
+                </span>
+              </span>
+            ))}
+            <span>{s.suffix}</span>
+          </span>
         </div>
-        <div class="mt-3">
+        <div class="mt-4">
           <div class="text-sm font-semibold text-slate-900 dark:text-slate-100">{s.label}</div>
           {s.sublabel && <div class="text-xs text-slate-500 dark:text-slate-400">{s.sublabel}</div>}
+          <div class="mt-3 h-[3px] overflow-hidden rounded-full bg-slate-900/5 dark:bg-white/5">
+            <div class={`tr-bar h-full rounded-full bg-gradient-to-r ${accents[i % 4].bar}`} style={`--k:${i}`}></div>
+          </div>
         </div>
-      </div>
+      </article>
     ))}
 
     {paper && (
-      <div class="bento col-span-2 flex items-start gap-4" data-spotlight>
-        <img src="/images/platforms/ieee.jpeg" alt="" class="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-slate-900/10 dark:ring-white/10" loading="lazy" />
-        <div>
-          <div class="font-mono text-[11px] text-amber-600 dark:text-amber-400">★ award</div>
-          <div class="mt-1 font-display text-xl font-semibold tracking-tight text-slate-950 dark:text-white">{paper.title}</div>
-          <div class="mt-1 text-sm text-slate-600 dark:text-slate-400">{paper.detail}</div>
+      <article class="tr-tile tilt holo col-span-2 flex items-start gap-4" data-tilt>
+        <span class="tilt-pop grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-slate-900/10">
+          <img src="/images/platforms/ieee.jpeg" alt="" class="h-full w-full object-cover" loading="lazy" />
+        </span>
+        <div class="tilt-pop relative">
+          <div class="font-mono text-[11px] text-amber-600 dark:text-amber-300">★ award{yearOf(paper.detail) ? ` · ${yearOf(paper.detail)}` : ''}</div>
+          <h3 class="holo-text mt-1 font-display text-2xl font-bold tracking-tight">{paper.title}</h3>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{paper.detail}</p>
         </div>
-      </div>
+      </article>
     )}
 
-    {rest.map((b, i) => (
-      <div class={`bento ${i === rest.length - 1 && rest.length % 2 === 1 ? 'col-span-2' : ''} ${i >= 2 ? 'lg:col-span-2' : 'lg:col-span-1'}`} data-spotlight>
-        <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-          {b.title.includes('Award') ? '★ award' : '✓ credential'}
-        </div>
-        <div class="mt-1.5 text-[15px] font-semibold leading-snug tracking-tight text-slate-950 dark:text-white">{b.title}</div>
-        {b.detail && <div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{b.detail}</div>}
-      </div>
-    ))}
+    {rest.map((b, i) => {
+      const icon = logoFor(b.title);
+      const isAward = b.title.includes('Award');
+      return (
+        <article class={`tr-tile tilt ${i === rest.length - 1 && rest.length % 2 === 1 ? 'col-span-2' : ''} ${i >= 2 ? 'lg:col-span-2' : 'lg:col-span-1'}`} data-tilt>
+          <div class="tilt-pop flex items-center gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+            {icon ? (
+              <span class="grid h-6 w-6 place-items-center overflow-hidden rounded bg-white ring-1 ring-slate-900/10">
+                <img src={icon} alt="" class="h-4 w-4 object-contain" loading="lazy" />
+              </span>
+            ) : null}
+            <span class={isAward ? 'text-amber-600 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-400'}>
+              {isAward ? '★ award' : '✓ credential'}
+            </span>
+          </div>
+          <h3 class="tilt-pop mt-2 text-[15px] font-semibold leading-snug tracking-tight text-slate-950 dark:text-white">{b.title}</h3>
+          {b.detail && <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{b.detail}</p>}
+        </article>
+      );
+    })}
 
-    <!-- platforms & places -->
-    <div class="bento col-span-2 lg:col-span-4 !px-0 !py-4">
-      <div class="px-5 font-mono text-[11px] text-slate-500 dark:text-slate-400">platforms &amp; places</div>
-      <div class="marquee mt-3 overflow-hidden">
-        <ul class="marquee-track gap-3 pr-3" aria-label="Platforms and places">
-          {[0, 1].map((copy) =>
-            logos.map((l) => (
-              <li class="flex shrink-0 items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white/70 py-2 pl-2 pr-4 dark:border-slate-800/70 dark:bg-slate-900/50" aria-hidden={copy === 1 ? 'true' : undefined}>
-                {l.icon ? (
-                  <span class="grid h-8 w-8 place-items-center overflow-hidden rounded-md bg-white ring-1 ring-slate-900/10 dark:bg-white/10 dark:ring-white/10">
-                    <img src={l.icon} alt={copy === 1 ? '' : l.name} class="h-5 w-5 object-contain" loading="lazy" />
-                  </span>
-                ) : (
-                  <span class="grid h-8 w-8 place-items-center rounded-md bg-slate-900/5 text-[11px] font-semibold dark:bg-white/10">{initials(l.name)}</span>
-                )}
-                <span>
-                  <span class="block text-[13px] font-semibold leading-tight text-slate-900 dark:text-slate-100">{l.name}</span>
-                  {l.note && <span class="block text-[11px] leading-tight text-slate-500 dark:text-slate-400">{l.note}</span>}
-                </span>
-              </li>
-            ))
-          )}
-        </ul>
+    <!-- platforms & places: two rails moving in opposite directions -->
+    <div class="tr-tile col-span-2 !px-0 !py-5 lg:col-span-4">
+      <div class="flex items-center justify-between px-5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+        <span>platforms &amp; places</span>
+        <span aria-hidden="true">{logos.length} entries</span>
       </div>
+      <ul class="sr-only">
+        {logos.map((l) => <li>{l.name}{l.note ? ` — ${l.note}` : ''}</li>)}
+      </ul>
+      {rails.map((rail, r) => (
+        <div class="tr-rail mt-3 overflow-hidden" aria-hidden="true">
+          <div class={`tr-rail-track gap-3 pr-3 ${r === 1 ? 'tr-rail-reverse' : ''}`}>
+            {[0, 1, 2].map(() =>
+              rail.map((l) => (
+                <div class="logo-chip flex shrink-0 items-center gap-2.5 rounded-xl border border-slate-200/70 bg-white/70 py-2 pl-2 pr-4 dark:border-slate-800/70 dark:bg-slate-900/50">
+                  {l.icon ? (
+                    <span class="grid h-8 w-8 place-items-center overflow-hidden rounded-md bg-white ring-1 ring-slate-900/10">
+                      <img src={l.icon} alt="" class="h-6 w-6 object-contain" loading="lazy" />
+                    </span>
+                  ) : (
+                    <span class="grid h-8 w-8 place-items-center rounded-md bg-slate-900/5 text-[11px] font-semibold dark:bg-white/10">{initials(l.name)}</span>
+                  )}
+                  <span>
+                    <span class="block text-[13px] font-semibold leading-tight text-slate-900 dark:text-slate-100">{l.name}</span>
+                    {l.note && <span class="block text-[11px] leading-tight text-slate-500 dark:text-slate-400">{l.note}</span>}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 </section>
 
 <script>
-  // Count up from 0 when the grid scrolls into view. Server HTML already has
-  // the final values, so nothing is lost without JS or with reduced motion.
-  function initCountUp() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    document.querySelectorAll<HTMLElement>('[data-countup-root]').forEach((root) => {
-      if (root.dataset.bound === '1') return;
-      root.dataset.bound = '1';
-      const els = Array.from(root.querySelectorAll<HTMLElement>('[data-countup]'));
+  function initTrackRecord() {
+    const root = document.querySelector<HTMLElement>('[data-tr]');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+
+    // 1) Tiles rise in, counters roll and bars fill once the grid is on screen.
+    const tiles = Array.from(root.querySelectorAll<HTMLElement>('.tr-tile'));
+    const below = root.getBoundingClientRect().top > window.innerHeight * 0.85;
+    if (below) {
+      root.classList.add('tr-pending');
+      tiles.forEach((t, i) => t.style.setProperty('--i', String(i)));
       const io = new IntersectionObserver(
         (entries) => {
           if (!entries.some((e) => e.isIntersecting)) return;
           io.disconnect();
-          const t0 = performance.now();
-          const dur = 1200;
-          const tick = (t: number) => {
-            const k = Math.min(1, (t - t0) / dur);
-            const ease = 1 - Math.pow(1 - k, 3);
-            els.forEach((el) => (el.textContent = String(Math.round(Number(el.dataset.countup) * ease))));
-            if (k < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
+          root.classList.remove('tr-pending');
+          root.classList.add('tr-run');
         },
-        { threshold: 0.3 }
+        { threshold: 0.15 }
       );
       io.observe(root);
+    } else {
+      root.classList.add('tr-run');
+    }
+
+    // 2) Tilt + light that follows the pointer (mouse / pen only).
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    root.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+      let raf = 0;
+      const max = el.classList.contains('holo') ? 9 : 6;
+      el.addEventListener('pointermove', (e) => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const r = el.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width; // 0..1
+          const py = (e.clientY - r.top) / r.height;
+          el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+          el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+          el.style.setProperty('--px', (px - 0.5).toFixed(3));
+          el.style.setProperty('--py', (py - 0.5).toFixed(3));
+          el.style.setProperty('--ry', `${((px - 0.5) * max * 2).toFixed(2)}deg`);
+          el.style.setProperty('--rx', `${((0.5 - py) * max * 2).toFixed(2)}deg`);
+          el.classList.add('is-tilting');
+        });
+      });
+      el.addEventListener('pointerleave', () => {
+        cancelAnimationFrame(raf);
+        el.classList.remove('is-tilting');
+        ['--rx', '--ry', '--px', '--py'].forEach((p) => el.style.removeProperty(p));
+      });
     });
   }
-  initCountUp();
-  document.addEventListener('astro:page-load', initCountUp);
+  initTrackRecord();
+  document.addEventListener('astro:page-load', initTrackRecord);
 </script>

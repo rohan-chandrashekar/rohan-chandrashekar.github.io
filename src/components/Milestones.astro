@@ -2,8 +2,8 @@
 // Milestones rendered as a `git log --graph`. Same text as before; the date
 // prefix becomes the commit date, and decorative emoji are dropped so the
 // terminal look stays clean.
-type Props = { title: string; subtitle?: string; highlights: string[] };
-const { title, subtitle, highlights } = Astro.props;
+type Props = { title: string; subtitle?: string; highlights: string[]; kicker?: string };
+const { title, subtitle, highlights, kicker = 'milestones' } = Astro.props;
 
 const MONTHS: Record<string, string> = {
   January: 'Jan', February: 'Feb', March: 'Mar', April: 'Apr', May: 'May', June: 'Jun',
@@ -40,8 +40,8 @@ const commits = highlights.map((h) => {
 });
 ---
 
-<section class="mt-28" id="milestones">
-  <div class="section-kicker">03 / milestones</div>
+<section class="mt-20" id="milestones">
+  <div class="section-kicker">{kicker}</div>
   <h2 class="section-title">{title}</h2>
   {subtitle && <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">{subtitle}</p>}
 

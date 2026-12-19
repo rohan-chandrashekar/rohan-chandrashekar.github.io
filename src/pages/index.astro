@@ -1,16 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroV3 from '../components/hero/HeroV3';
-import FeaturedProjects from '../components/FeaturedProjects.astro';
 import TrackRecord from '../components/TrackRecord.astro';
-import Milestones from '../components/Milestones.astro';
 import ContactSection from '../components/ContactSection';
 import { profile } from '../lib/constants/profile';
 import { starterQuestions } from '../lib/ai/config';
-
-// Recruiter path: keep the homepage milestones recent + professional.
-// The full journey (school trips, sports, etc.) lives on the Activities page.
-const recentHighlights = profile.homeSection.highlights.slice(0, 8);
 
 const [firstName, ...rest] = profile.name.split(' ');
 
@@ -64,15 +58,7 @@ const edges: [number, number][] = [
     edges={edges}
   />
 
-  <FeaturedProjects />
-
   <TrackRecord />
-
-  <Milestones
-    title="Recent milestones"
-    subtitle="The latest from my journey — the full story is on the Activities page."
-    highlights={recentHighlights}
-  />
 
   <ContactSection client:load email={profile.contactEmail} />
 </BaseLayout>

@@ -54,7 +54,7 @@ export default function PremiumTimeline({ items, compact = false }: Props) {
             </div>
 
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800/70 bg-white dark:bg-slate-950/60 dark:bg-slate-950/60 p-4 shadow-[0_18px_45px_rgba(16,24,40,0.06)] backdrop-blur">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                 <div className="min-w-0 flex items-start gap-3">
   {it.hideLogo ? null : (
   <div className="mt-0.5 h-10 w-10 shrink-0 overflow-hidden rounded-full ring-1 ring-slate-900/10 dark:ring-white/10 bg-white/70 dark:bg-white/10 backdrop-blur">
@@ -90,7 +90,7 @@ export default function PremiumTimeline({ items, compact = false }: Props) {
   </div>
 </div>
 
-                <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{it.date}</div>
+                <div className="pl-[52px] text-xs text-slate-500 dark:text-slate-400 sm:whitespace-nowrap sm:pl-0">{it.date}</div>
               </div>
 
               {it.bullets?.length ? (

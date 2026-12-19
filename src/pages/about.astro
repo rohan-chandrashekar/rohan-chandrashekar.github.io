@@ -4,6 +4,7 @@ import MotionReveal from '../components/MotionReveal.tsx';
 import PremiumTimeline from '../components/PremiumTimeline';
 import MarqueeRibbons from '../components/MarqueeRibbons';
 import LinkedInRecommendations from '../components/LinkedInRecommendations';
+import Milestones from '../components/Milestones.astro';
 import { profile } from '../lib/constants/profile';
 
 const { skills, technologies } = profile;
@@ -33,9 +34,9 @@ const educationItems = profile.education.map((e) => ({
       {profile.tagline}
     </p>
     <MarqueeRibbons client:load skills={skills} technologies={technologies} className="mt-6" />
-<div class="mt-10 grid gap-6 md:grid-cols-2">
+<div class="mt-10 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
       <MotionReveal client:load>
-        <div class="card rounded-3xl p-6">
+        <div class="card rounded-3xl p-4 sm:p-6">
           <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-50">Experience</h2>
           <div class="mt-5">
             <PremiumTimeline client:load items={experienceItems} />
@@ -44,7 +45,7 @@ const educationItems = profile.education.map((e) => ({
       </MotionReveal>
 
       <MotionReveal client:load>
-        <div class="card rounded-3xl p-6">
+        <div class="card rounded-3xl p-4 sm:p-6">
           <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-50">Education</h2>
           <div class="mt-5">
             <PremiumTimeline client:load items={educationItems} compact />
@@ -52,6 +53,12 @@ const educationItems = profile.education.map((e) => ({
         </div>
       </MotionReveal>
     </div>
+
+    <Milestones
+      title="Recent milestones"
+      subtitle="The latest from my journey — the full story is on the Activities page."
+      highlights={profile.homeSection.highlights.slice(0, 8)}
+    />
   </section>
 
   <LinkedInRecommendations client:load items={profile.recommendations} />

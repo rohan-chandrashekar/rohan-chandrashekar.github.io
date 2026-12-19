@@ -29,7 +29,7 @@ export default function ContactSection({ email }: Props) {
         <MotionReveal>
           <div className="card rounded-3xl p-6 sm:p-9 dark:bg-slate-950/40 dark:border-slate-800/60">
             <div>
-              <div className="section-kicker">04 / contact</div>
+              <div className="section-kicker">02 / contact</div>
               <h2 className="section-title">Say Hi!</h2>
               <p className="mt-3 text-slate-600 dark:text-slate-400">
                 My inbox is always open — for ideas, opportunities, and nerdy conversations.

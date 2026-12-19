@@ -563,8 +563,8 @@ a {
   }
 }
 
-/* Track record: bento grid */
-.bento {
+/* Track record: tiles */
+.tr-tile {
   position: relative;
   overflow: hidden;
   border-radius: 1.5rem;
@@ -574,22 +574,10 @@ a {
   backdrop-filter: blur(12px);
   transition: transform 0.3s ease, border-color 0.3s ease;
 }
-.dark .bento {
+.dark .tr-tile {
   border-color: rgba(148, 163, 184, 0.12);
   background: rgba(2, 6, 23, 0.55);
 }
-.bento:hover { transform: translateY(-2px); border-color: rgba(139, 92, 246, 0.35); }
-.bento[data-spotlight]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(380px circle at var(--sx, 50%) var(--sy, 50%), rgba(139, 92, 246, 0.14), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.bento[data-spotlight]:hover::after { opacity: 1; }
 .bento-hero {
   background:
     radial-gradient(120% 90% at 100% 0%, rgba(56, 189, 248, 0.18), transparent 55%),
@@ -603,19 +591,21 @@ a {
     rgba(2, 6, 23, 0.7);
 }
 
-/* Logo marquee */
-.marquee {
+/* Logo rails (Track record) */
+.tr-rail {
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
-.marquee-track {
+.tr-rail-track {
   display: flex;
   width: max-content;
-  animation: marquee 48s linear infinite;
+  animation: tr-rail 54s linear infinite;
 }
-.marquee:hover .marquee-track { animation-play-state: paused; }
-@keyframes marquee {
-  to { transform: translateX(-50%); }
+.tr-rail:hover .tr-rail-track { animation-play-state: paused; }
+.tr-rail-reverse { animation-direction: reverse; }
+/* track holds 3 identical copies, so one copy's width loops seamlessly */
+@keyframes tr-rail {
+  to { transform: translateX(-33.3333%); }
 }
 
 /* Milestones: git log */
@@ -629,6 +619,170 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .showcase-panel, .showcase-step { transition: none !important; }
-  .marquee-track { animation: none !important; }
+  .tr-rail-track { animation: none !important; }
   .gitlog-row.reveal-pending { opacity: 1; transform: none; }
+}
+
+/* ---------- Track record v2: tilt, holo foil, odometers ---------- */
+.tr-tile { isolation: isolate; }
+.tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  will-change: transform;
+}
+.tilt.is-tilting {
+  transition: transform 0.08s linear, border-color 0.3s ease, box-shadow 0.3s ease;
+  border-color: rgba(139, 92, 246, 0.4);
+  box-shadow: 0 30px 80px -30px rgba(76, 29, 149, 0.45);
+}
+/* fake depth: inner layers drift against the tilt */
+.tilt .tilt-pop {
+  transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -10px), 0);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tilt.is-tilting .tilt-pop { transition: transform 0.08s linear; }
+/* glare that follows the pointer (every tilt tile) */
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.22), transparent 42%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.dark .tilt::after {
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.12), transparent 42%);
+}
+.tilt.is-tilting::after { opacity: 1; }
+
+/* holographic foil: drifts on its own, follows the pointer on hover */
+.holo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 22%, rgba(255, 119, 198, 0.55) 36%, rgba(120, 220, 255, 0.55) 48%,
+      rgba(160, 255, 170, 0.45) 58%, rgba(255, 230, 120, 0.4) 66%, transparent 78%),
+    radial-gradient(rgba(255, 255, 255, 0.7) 0.7px, transparent 1.3px);
+  background-size: 320% 320%, 13px 13px;
+  background-position: 0% 0%, 0 0;
+  mix-blend-mode: color-dodge;
+  opacity: 0.16;
+  animation: holo-drift 7s ease-in-out infinite alternate;
+  transition: opacity 0.35s ease;
+}
+html:not(.dark) .holo::before { mix-blend-mode: multiply; opacity: 0.1; }
+.holo.is-tilting::before {
+  animation: none;
+  background-position: var(--mx, 50%) var(--my, 50%), 0 0;
+  opacity: 0.42;
+}
+html:not(.dark) .holo.is-tilting::before { opacity: 0.22; }
+@keyframes holo-drift {
+  from { background-position: 0% 30%, 0 0; }
+  to { background-position: 100% 70%, 0 0; }
+}
+.holo-text {
+  background: linear-gradient(100deg, #0ea5e9 0%, #8b5cf6 30%, #ec4899 50%, #10b981 72%, #0ea5e9 100%);
+  background-size: 220% 100%;
+  background-position: var(--mx, 0%) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holo-text 8s ease-in-out infinite alternate;
+}
+.dark .holo-text {
+  background-image: linear-gradient(100deg, #7dd3fc 0%, #c4b5fd 30%, #f9a8d4 50%, #6ee7b7 72%, #7dd3fc 100%);
+}
+.is-tilting .holo-text { animation: none; }
+@keyframes holo-text {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* travelling light around the hero card's border */
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.beam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(from var(--beam-angle), transparent 0 68%, #38bdf8 78%, #a78bfa 86%, #f472b6 93%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: beam-spin 6s linear infinite;
+}
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+
+/* slowly turning emblem behind the hero card */
+.tr-emblem {
+  position: absolute;
+  right: -48px;
+  bottom: -56px;
+  width: 280px;
+  height: 280px;
+  opacity: 0.22;
+  animation: emblem-spin 60s linear infinite;
+  pointer-events: none;
+}
+@keyframes emblem-spin { to { transform: rotate(360deg); } }
+
+/* slot-machine counters: final value in the HTML, rolled from 0 by .tr-run */
+.odo { display: inline-flex; align-items: baseline; }
+.odo-col { display: inline-block; height: 1em; overflow: hidden; line-height: 1; }
+.odo-strip { display: flex; flex-direction: column; transform: translateY(calc(var(--d) * -5%)); }
+.odo-strip > span { height: 1em; line-height: 1; text-align: center; }
+.tr-pending .odo-strip { transform: translateY(0); }
+.tr-run .odo-strip { animation: odo-roll 1.6s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--k, 0) * 0.12s + 0.15s); }
+@keyframes odo-roll { from { transform: translateY(0); } to { transform: translateY(calc(var(--d) * -5%)); } }
+
+.tr-bar { width: 100%; transform-origin: left; }
+.tr-pending .tr-bar { transform: scaleX(0); }
+.tr-run .tr-bar { animation: bar-fill 1.4s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--k, 0) * 0.1s + 0.3s); }
+@keyframes bar-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* tiles rise in, staggered */
+.tr-pending .tr-tile { opacity: 0; translate: 0 22px; filter: blur(6px); }
+.tr-run .tr-tile {
+  transition: opacity 0.7s ease, translate 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.7s ease,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  transition-delay: calc(var(--i, 0) * 55ms), calc(var(--i, 0) * 55ms), calc(var(--i, 0) * 55ms), 0s, 0s, 0s;
+}
+.tr-run .tr-tile.is-tilting { transition-duration: 0.7s, 0.8s, 0.7s, 0.08s, 0.3s, 0.3s; transition-delay: 0s; }
+
+/* logo rails */
+.logo-chip { transition: transform 0.25s ease, border-color 0.25s ease; }
+.logo-chip img { filter: grayscale(1); opacity: 0.75; transition: filter 0.3s ease, opacity 0.3s ease; }
+.logo-chip:hover { transform: translateY(-2px); border-color: rgba(139, 92, 246, 0.45); }
+.logo-chip:hover img { filter: none; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .holo::before, .holo-text, .beam, .tr-emblem, .tr-run .odo-strip, .tr-run .tr-bar { animation: none !important; }
+  .tilt, .tilt .tilt-pop { transform: none !important; }
+}
+
+/* Decorative glows may extend past the edges; never let them widen the page
+   (on phones that zooms the whole site out). clip keeps position: sticky working. */
+html,
+body {
+  overflow-x: hidden;
+}
+@supports (overflow-x: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
 }

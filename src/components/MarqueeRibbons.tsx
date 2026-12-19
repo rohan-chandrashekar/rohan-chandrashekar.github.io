@@ -106,7 +106,7 @@ export default function MarqueeRibbons({ skills, technologies, className }: Prop
       transition={{ duration: motionTokens.duration.base, ease: motionTokens.ease }}
       className={className}
     >
-      <div className="grid gap-4 text-center">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 text-center">
         {/* Technologies first */}
         <div>
           <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
