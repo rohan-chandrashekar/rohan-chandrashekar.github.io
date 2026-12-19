@@ -79,8 +79,27 @@ async function streamFromRelay(
   }
 }
 
-// Minimal markdown renderer for assistant replies (bold, inline code, links,
-// bullets, headings) — built with React elements, no raw HTML injection.
+// Minimal markdown renderer for assistant replies (bold, italics, inline code,
+// links, bullets, headings) — built with React elements, no raw HTML injection.
+// Regexes avoid lookbehind so they parse on older Safari (< 16.4) too.
+
+// *italic* / _italic_ in plain-text runs; ignores snake_case and "2 * 3".
+const ITALIC_RE = /(^|[^\w*])([*_])([^\s*_](?:[^*_\n]*[^\s*_])?)\2(?![\w*])/g;
+
+function renderItalics(text: string, keyPrefix: string): React.ReactNode[] {
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  let i = 0;
+  for (const m of text.matchAll(ITALIC_RE)) {
+    const idx = (m.index ?? 0) + m[1].length; // skip the boundary char
+    if (idx > last) out.push(text.slice(last, idx));
+    out.push(<em key={`${keyPrefix}-i${i++}`}>{m[3]}</em>);
+    last = idx + m[3].length + 2;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   const out: React.ReactNode[] = [];
   const re = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]*\))/g;
@@ -88,7 +107,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   let i = 0;
   for (const m of text.matchAll(re)) {
     const idx = m.index ?? 0;
-    if (idx > last) out.push(text.slice(last, idx));
+    if (idx > last) out.push(...renderItalics(text.slice(last, idx), `${keyPrefix}-t${i}`));
     const tok = m[0];
     if (tok.startsWith('**')) {
       // Render links / code inside bold text too (e.g. **[KubeMedic](/projects/kubemedic/)**).
@@ -118,7 +137,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
     last = idx + tok.length;
     i++;
   }
-  if (last < text.length) out.push(text.slice(last));
+  if (last < text.length) out.push(...renderItalics(text.slice(last), `${keyPrefix}-t${i}`));
   return out;
 }
 
