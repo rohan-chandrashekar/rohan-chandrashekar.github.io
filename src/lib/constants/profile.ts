@@ -329,6 +329,32 @@ export const profile = {
   // Case-study-first projects (this is what makes the site stand out)
   caseStudies: [
     {
+      slug: "medtrace",
+      title: "MedTrace",
+      subtitle:
+        "Blockchain provenance for pharmaceutical supply chains: a Solidity contract on Polygon Amoy tracks each medicine batch from factory to pharmacy, with IPFS documents, IoT cold-chain alerts, and a patient \"safe to use\" check.",
+      when: "Nov – Dec 2026 · ASU CSE 540 (team of 5)",
+      tags: ["Blockchain", "Smart Contracts", "Full-Stack", "Team Project"],
+      highlight: "Owned the off-chain layer: real IPFS uploads and an IoT sensor that recorded a live temperature alert on Polygon Amoy.",
+      cover: { src: "/images/projects/medtrace.svg", alt: "MedTrace architecture diagram" },
+      sections: {
+        overview:
+          "Prescription medicines pass through manufacturers, distributors, and pharmacies that each keep their own records, so counterfeit or badly stored drugs can slip through. MedTrace, built by Team BlockRx for ASU's CSE 540 (Engineering Blockchain Applications), records every batch on-chain: its origin and allowed temperature range, every hand-off signed by both sender and receiver, linked documents, cold-chain alerts, and regulator certification or recall. Anyone, including a patient with no wallet, can look up a batch and get a simple \"safe to use\" answer.",
+        problem:
+          "Large files and sensor logs don't belong on a blockchain, but the chain still needs tamper-evident links to them. The cold-chain story also needs a sensor that writes only meaningful events (out-of-range readings) on-chain to save gas, and document uploads from the web app without exposing a key that could do more than upload.",
+        approach:
+          "My part was the off-chain layer:\n• IPFS via Pinata: upload helpers for scripts and the browser that return real CIDs, with only the CID stored on-chain.\n• IoT sensor simulator (Node.js): on an out-of-range reading it uploads the full reading log to IPFS, then calls recordTemperatureAlert with that CID. It ran against the deployed Amoy contract and recorded a real alert, after which the batch reported unsafe.\n• Browser uploads with an upload-only Pinata key (pinFileToIPFS only), plus documentation of the remaining risk and the decision behind it.\nThe team's contract uses OpenZeppelin AccessControl roles (manufacturer, distributor, pharmacy, regulator, sensor) and a React + Ethers.js app with one page per role.",
+        impact:
+          "The team's contract is deployed and verified on Polygon Amoy, with a 120-test suite at 100% coverage, and every stakeholder role has a page in the web app. My off-chain work completed the cold-chain path end to end: sensor reading → IPFS log → on-chain alert → patient page shows \"do not use\".",
+        stack: ["Solidity", "Hardhat", "OpenZeppelin", "Polygon Amoy", "IPFS (Pinata)", "Node.js", "React", "Ethers.js"],
+      },
+      links: [
+        { label: "GitHub", href: "https://github.com/abhiramacheri-vaibhav/MedTrace" },
+        { label: "Contract on Polygonscan", href: "https://amoy.polygonscan.com/address/0x194b7DdB2c70b89F8E8A312A9eaAdb8f6cb7A491" },
+      ],
+    },
+
+    {
       slug: "go-sluice-telemetry",
       title: "Sluice",
       subtitle:

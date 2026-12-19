@@ -42,6 +42,9 @@ export const techLogos: Record<string, string> = {
   "Numpy": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/numpy/numpy-original.svg",
   "scikit-learn": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/scikitlearn/scikitlearn-original.svg",
   "scikit\u2011learn": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/scikitlearn/scikitlearn-original.svg",
+  "Solidity": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/solidity/solidity-original.svg",
+  "Hardhat": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/hardhat/hardhat-original.svg",
+  "Polygon Amoy": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/polygon/polygon-original.svg",
 };
 
 export function logoForTech(name: string) {
